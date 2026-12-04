@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../data/lapak_repository.dart';
 import '../models/lapak_model.dart';
 import 'chat_list_screen.dart';
 import 'detail_lapak_screen.dart';
@@ -8,7 +10,9 @@ import 'notifications_screen.dart';
 import 'profile_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
-  const MainNavigationScreen({super.key});
+  const MainNavigationScreen({super.key, required this.repository});
+
+  final LapakRepository repository;
 
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
@@ -16,7 +20,13 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
-  final List<LapakItem> _items = List.of(dummyLapakList);
+  late List<LapakItem> _items;
+
+  @override
+  void initState() {
+    super.initState();
+    _items = widget.repository.getAll();
+  }
 
   void _openDetail(LapakItem item) {
     Navigator.of(context).push(
@@ -27,7 +37,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   void _openNotifications() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => NotificationsScreen(items: _items, onOpenDetail: _openDetail),
+        builder: (_) =>
+            NotificationsScreen(items: _items, onOpenDetail: _openDetail),
       ),
     );
   }
@@ -37,12 +48,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       MaterialPageRoute(builder: (_) => const LapakFormScreen()),
     );
     if (item == null || !mounted) return;
+    widget.repository.add(item);
     setState(() {
-      _items.insert(0, item);
+      _items = widget.repository.getAll();
       _selectedIndex = 0;
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Lapak berhasil ditambahkan di perangkat ini.')),
+      const SnackBar(
+        content: Text('Lapak berhasil ditambahkan di perangkat ini.'),
+      ),
     );
   }
 
@@ -69,10 +83,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: IndexedStack(
-          index: _selectedIndex,
-          children: pages,
-        ),
+        child: IndexedStack(index: _selectedIndex, children: pages),
       ),
       floatingActionButton: _selectedIndex < 2
           ? FloatingActionButton.extended(
@@ -83,7 +94,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+        onDestinationSelected: (index) =>
+            setState(() => _selectedIndex = index),
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.storefront_outlined),

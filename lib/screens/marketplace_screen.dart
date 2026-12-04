@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/lapak_model.dart';
 import '../widgets/lapak_card.dart';
+import '../widgets/marketplace/community_sections.dart';
+import '../widgets/marketplace/featured_listings_section.dart';
 
 class MarketplaceScreen extends StatefulWidget {
   final List<LapakItem> items;
@@ -45,41 +47,6 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
         .toSet(),
   ];
 
-  static const _quickActions = [
-    _QuickAction(
-      id: 'nearby',
-      label: 'Semua lapak',
-      icon: Icons.storefront_rounded,
-      background: Color(0xFFE6F4F1),
-      foreground: Color(0xFF0F766E),
-      category: 'Semua',
-    ),
-    _QuickAction(
-      id: 'products',
-      label: 'Kuliner & barang',
-      icon: Icons.ramen_dining_rounded,
-      background: Color(0xFFFFF1DF),
-      foreground: Color(0xFFB96818),
-      category: 'Jual Beli',
-    ),
-    _QuickAction(
-      id: 'services',
-      label: 'Jasa & servis',
-      icon: Icons.handyman_rounded,
-      background: Color(0xFFEAF0FF),
-      foreground: Color(0xFF4968B1),
-      category: 'Jasa Tukang',
-    ),
-    _QuickAction(
-      id: 'news',
-      label: 'Info RW',
-      icon: Icons.campaign_rounded,
-      background: Color(0xFFF2EAFE),
-      foreground: Color(0xFF8056A8),
-      opensNotifications: true,
-    ),
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -109,7 +76,9 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
             child: _constrainContent(
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                child: _buildCommunityBanner(),
+                child: MarketplaceCommunityBanner(
+                  onExplore: () => _selectCategory('Semua'),
+                ),
               ),
             ),
           ),
@@ -117,7 +86,11 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
             child: _constrainContent(
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-                child: _buildQuickCategories(),
+                child: MarketplaceQuickCategories(
+                  selectedCategory: _selectedCategory,
+                  onSelectCategory: _selectCategory,
+                  onOpenNotifications: widget.onOpenNotifications,
+                ),
               ),
             ),
           ),
@@ -126,7 +99,10 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               child: _constrainContent(
                 Padding(
                   padding: const EdgeInsets.only(top: 25),
-                  child: _buildFeaturedItems(visibleItems.take(4).toList()),
+                  child: FeaturedListingsSection(
+                    items: visibleItems.take(4).toList(),
+                    onOpenDetail: widget.onOpenDetail,
+                  ),
                 ),
               ),
             ),
@@ -292,384 +268,6 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
     );
   }
 
-  Widget _buildCommunityBanner() {
-    return Container(
-      height: 158,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0F766E), Color(0xFF084F4A)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          Positioned(
-            right: -34,
-            top: -64,
-            child: Container(
-              width: 180,
-              height: 180,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.08),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 24,
-            bottom: -78,
-            child: Container(
-              width: 142,
-              height: 142,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.06),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text(
-                        'Dari warga,\nuntuk warga.',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          height: 1.15,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.4,
-                        ),
-                      ),
-                      const SizedBox(height: 7),
-                      Text(
-                        'Dukung usaha lokal di RW 05.',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.82),
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextButton.icon(
-                        onPressed: () => _selectCategory('Semua'),
-                        style: TextButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: const Color(0xFF0F766E),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        icon: const Icon(Icons.explore_rounded, size: 16),
-                        label: const Text(
-                          'Jelajahi lapak',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  width: 76,
-                  height: 76,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.18),
-                    ),
-                  ),
-                  child: const Icon(
-                    Icons.volunteer_activism_rounded,
-                    color: Colors.white,
-                    size: 38,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQuickCategories() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'Pilih kebutuhanmu',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-              ),
-            ),
-            TextButton(
-              onPressed: () => _selectCategory('Semua'),
-              child: const Text('Lihat semua'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: _quickActions.map(_buildQuickAction).toList(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildQuickAction(_QuickAction action) {
-    final selected = action.category == _selectedCategory;
-
-    return Expanded(
-      child: Semantics(
-        button: true,
-        label: action.label,
-        child: InkWell(
-          key: Key('quick-category-${action.id}'),
-          borderRadius: BorderRadius.circular(18),
-          onTap: () {
-            if (action.opensNotifications) {
-              widget.onOpenNotifications?.call();
-            } else if (action.category != null) {
-              _selectCategory(action.category!);
-            }
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-            child: Column(
-              children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: action.background,
-                    borderRadius: BorderRadius.circular(19),
-                    border: selected
-                        ? Border.all(color: action.foreground, width: 1.5)
-                        : null,
-                  ),
-                  child: Icon(action.icon, color: action.foreground, size: 25),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  action.label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    height: 1.25,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFeaturedItems(List<LapakItem> items) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Pilihan tetangga',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-                ),
-              ),
-              Text(
-                'Dekat dari Anda',
-                style: TextStyle(color: Colors.blueGrey.shade600, fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 13),
-        SizedBox(
-          height: 224,
-          child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            scrollDirection: Axis.horizontal,
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 12),
-            itemBuilder: (context, index) => _featuredCard(items[index]),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _featuredCard(LapakItem item) {
-    final colors = Theme.of(context).colorScheme;
-
-    return SizedBox(
-      width: 218,
-      child: Card(
-        margin: EdgeInsets.zero,
-        color: Colors.white,
-        elevation: 0,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: Color(0xFFE6ECEA)),
-        ),
-        child: InkWell(
-          onTap: () => widget.onOpenDetail(item),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                height: 116,
-                width: double.infinity,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    item.fotoUrls.isEmpty
-                        ? _featuredImageFallback()
-                        : Image.network(
-                            item.fotoUrls.first,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => _featuredImageFallback(),
-                          ),
-                    Positioned(
-                      left: 10,
-                      top: 10,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          item.kategori,
-                          style: TextStyle(
-                            color: colors.primary,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      right: 10,
-                      top: 10,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.star_rounded,
-                              size: 13,
-                              color: Colors.amber.shade700,
-                            ),
-                            const SizedBox(width: 3),
-                            Text(
-                              item.rating.toStringAsFixed(1),
-                              style: const TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.judul,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${item.jarak} · ${item.pemilik}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.blueGrey.shade600,
-                          fontSize: 10,
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        item.estimasiHarga,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: colors.primary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _featuredImageFallback() {
-    return Container(
-      color: const Color(0xFFE6F4F1),
-      alignment: Alignment.center,
-      child: const Icon(
-        Icons.storefront_rounded,
-        color: Color(0xFF0F766E),
-        size: 34,
-      ),
-    );
-  }
-
   Widget _buildListingHeader(BuildContext context, int itemCount) {
     return Column(
       children: [
@@ -793,24 +391,4 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
       ),
     );
   }
-}
-
-class _QuickAction {
-  final String id;
-  final String label;
-  final IconData icon;
-  final Color background;
-  final Color foreground;
-  final String? category;
-  final bool opensNotifications;
-
-  const _QuickAction({
-    required this.id,
-    required this.label,
-    required this.icon,
-    required this.background,
-    required this.foreground,
-    this.category,
-    this.opensNotifications = false,
-  });
 }

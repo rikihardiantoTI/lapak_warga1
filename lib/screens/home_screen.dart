@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import '../models/lapak_model.dart';
 import '../widgets/lapak_card.dart';
 import 'detail_lapak_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, required this.items});
+
+  final List<LapakItem> items;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -14,12 +17,19 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   String _selectedCategory = 'Semua';
   String _searchQuery = '';
-  final List<String> _categories = ['Semua', 'Jasa Tukang', 'Jual Beli', 'Info Warga'];
+  final List<String> _categories = [
+    'Semua',
+    'Jasa Tukang',
+    'Jual Beli',
+    'Info Warga',
+  ];
 
   List<LapakItem> get _filteredLapak {
-    return dummyLapakList.where((item) {
-      final matchesCategory = _selectedCategory == 'Semua' || item.kategori == _selectedCategory;
-      final matchesSearch = item.judul.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+    return widget.items.where((item) {
+      final matchesCategory =
+          _selectedCategory == 'Semua' || item.kategori == _selectedCategory;
+      final matchesSearch =
+          item.judul.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           item.deskripsi.toLowerCase().contains(_searchQuery.toLowerCase());
       return matchesCategory && matchesSearch;
     }).toList();
@@ -52,10 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(LucideIcons.bell),
-          ),
+          IconButton(onPressed: () {}, icon: const Icon(LucideIcons.bell)),
         ],
       ),
       body: Column(
@@ -69,7 +76,11 @@ class _HomeScreenState extends State<HomeScreen> {
               decoration: InputDecoration(
                 hintText: 'Cari bengkel, tukang AC, makanan...',
                 hintStyle: const TextStyle(fontSize: 14, color: Colors.grey),
-                prefixIcon: const Icon(LucideIcons.search, size: 20, color: Colors.grey),
+                prefixIcon: const Icon(
+                  LucideIcons.search,
+                  size: 20,
+                  color: Colors.grey,
+                ),
                 filled: true,
                 fillColor: Colors.white,
                 contentPadding: const EdgeInsets.symmetric(vertical: 0),
@@ -99,7 +110,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   selectedColor: const Color(0xFF0D9488),
                   labelStyle: TextStyle(
                     color: isSelected ? Colors.white : Colors.black87,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                    fontWeight: isSelected
+                        ? FontWeight.w600
+                        : FontWeight.normal,
                     fontSize: 13,
                   ),
                 );

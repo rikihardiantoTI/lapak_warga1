@@ -12,6 +12,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../models/chat_message.dart';
 import '../models/lapak_model.dart';
+import '../widgets/chat/chat_composer.dart';
+import '../widgets/chat/chat_support_widgets.dart';
 import '../widgets/chat_message_bubble.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -100,8 +102,36 @@ class _ChatScreenState extends State<ChatScreen> {
         child: Column(
           children: [
             Expanded(child: _buildMessageList()),
-            if (_showEmojiPicker) _buildEmojiPicker(),
-            _buildComposer(),
+            if (_showEmojiPicker)
+              ChatEmojiPicker(
+                emojis: _emojis,
+                onSelect: _insertEmoji,
+                onClose: () => setState(() => _showEmojiPicker = false),
+              ),
+            ChatComposer(
+              controller: _messageController,
+              showEmojiPicker: _showEmojiPicker,
+              isRecording: _isRecording,
+              isPreparingLocation: _isPreparingLocation,
+              isOpeningCamera: _isOpeningCamera,
+              onTakePhoto: _takePhoto,
+              onShareLocation: _shareLocation,
+              onToggleEmojiPicker: _toggleEmojiPicker,
+              onShowAttachmentOptions: _showAttachmentOptions,
+              onMessageChanged: (_) => setState(() {}),
+              onSendMessage: _sendMessage,
+              onSendOrRecord: () {
+                if (_isRecording) {
+                  _stopVoiceNote();
+                } else if (_messageController.text.trim().isNotEmpty) {
+                  _sendMessage();
+                } else {
+                  _startVoiceNote();
+                }
+              },
+              onCancelRecording: _cancelVoiceNote,
+              recordingDuration: _formatDuration(_recordingDuration),
+            ),
           ],
         ),
       ),
@@ -125,7 +155,7 @@ class _ChatScreenState extends State<ChatScreen> {
       titleSpacing: 0,
       title: Row(
         children: [
-          _ContactAvatar(name: widget.lapak.pemilik, size: 42),
+          ChatContactAvatar(name: widget.lapak.pemilik, size: 42),
           const SizedBox(width: 11),
           Expanded(
             child: Column(
@@ -204,261 +234,12 @@ class _ChatScreenState extends State<ChatScreen> {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 22),
         itemCount: _messages.length + 1,
         itemBuilder: (context, index) {
-          if (index == 0) return const _DateDivider();
+          if (index == 0) return const ChatDateDivider();
           return ChatMessageBubble(
             message: _messages[index - 1],
             onOpenLocation: _openLocation,
           );
         },
-      ),
-    );
-  }
-
-  Widget _buildComposer() {
-    return Material(
-      color: Colors.white,
-      elevation: 10,
-      shadowColor: const Color(0xFF173B38).withValues(alpha: 0.08),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_isRecording) _buildRecordingStatus(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 10, 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  IconButton(
-                    key: const Key('chat-camera-button'),
-                    tooltip: 'Ambil foto',
-                    onPressed: _isOpeningCamera ? null : _takePhoto,
-                    icon: _isOpeningCamera
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.photo_camera_rounded),
-                    color: const Color(0xFF0F766E),
-                  ),
-                  IconButton(
-                    key: const Key('chat-location-button'),
-                    tooltip: 'Kirim lokasi',
-                    onPressed: _isPreparingLocation ? null : _shareLocation,
-                    icon: _isPreparingLocation
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.location_on_rounded),
-                    color: const Color(0xFFE15D52),
-                  ),
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF2F6F5),
-                        borderRadius: BorderRadius.circular(26),
-                        border: Border.all(color: const Color(0xFFE3EBE8)),
-                      ),
-                      child: Row(
-                        children: [
-                          IconButton(
-                            key: const Key('chat-emoji-button'),
-                            tooltip: _showEmojiPicker
-                                ? 'Tutup emoji'
-                                : 'Tambah emoji',
-                            onPressed: _toggleEmojiPicker,
-                            visualDensity: VisualDensity.compact,
-                            icon: Icon(
-                              _showEmojiPicker
-                                  ? Icons.keyboard_rounded
-                                  : Icons.emoji_emotions_outlined,
-                              color: const Color(0xFFAE7C2C),
-                              size: 21,
-                            ),
-                          ),
-                          Expanded(
-                            child: TextField(
-                              key: const Key('chat-message-input'),
-                              controller: _messageController,
-                              minLines: 1,
-                              maxLines: 4,
-                              textCapitalization: TextCapitalization.sentences,
-                              textInputAction: TextInputAction.send,
-                              onSubmitted: (_) => _sendMessage(),
-                              onChanged: (_) => setState(() {}),
-                              decoration: InputDecoration(
-                                hintText: 'Tulis pesan...',
-                                hintStyle: TextStyle(
-                                  color: Colors.blueGrey.shade400,
-                                  fontSize: 13,
-                                ),
-                                border: InputBorder.none,
-                                isDense: true,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                  horizontal: 2,
-                                ),
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: 'Lampiran lainnya',
-                            onPressed: _showAttachmentOptions,
-                            visualDensity: VisualDensity.compact,
-                            icon: const Icon(
-                              Icons.add_circle_outline_rounded,
-                              color: Color(0xFF6B817D),
-                              size: 21,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  _buildSendOrRecordButton(),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSendOrRecordButton() {
-    final hasText = _messageController.text.trim().isNotEmpty;
-    final isSend = hasText && !_isRecording;
-    final icon = _isRecording
-        ? Icons.stop_rounded
-        : isSend
-        ? Icons.send_rounded
-        : Icons.mic_rounded;
-    final tooltip = _isRecording
-        ? 'Selesai dan kirim voice note'
-        : isSend
-        ? 'Kirim pesan'
-        : 'Rekam voice note';
-
-    return SizedBox(
-      width: 46,
-      height: 46,
-      child: IconButton.filled(
-        key: const Key('chat-send-or-record-button'),
-        tooltip: tooltip,
-        onPressed: _isRecording
-            ? _stopVoiceNote
-            : isSend
-            ? _sendMessage
-            : _startVoiceNote,
-        style: IconButton.styleFrom(
-          backgroundColor: _isRecording
-              ? const Color(0xFFE3564A)
-              : const Color(0xFF0F8A80),
-          foregroundColor: Colors.white,
-        ),
-        icon: Icon(icon, size: 21),
-      ),
-    );
-  }
-
-  Widget _buildRecordingStatus() {
-    return Container(
-      width: double.infinity,
-      color: const Color(0xFFFFF1EF),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
-      child: Row(
-        children: [
-          const _PulsingRecordDot(),
-          const SizedBox(width: 9),
-          const Expanded(
-            child: Text(
-              'Merekam pesan suara',
-              style: TextStyle(
-                color: Color(0xFF9D3932),
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          Text(
-            _formatDuration(_recordingDuration),
-            style: const TextStyle(
-              color: Color(0xFF9D3932),
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          IconButton(
-            tooltip: 'Batalkan rekaman',
-            onPressed: _cancelVoiceNote,
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(
-              Icons.delete_outline_rounded,
-              color: Color(0xFF9D3932),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmojiPicker() {
-    return Container(
-      height: 164,
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFE8EFED))),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Pilih emoji',
-                  style: TextStyle(
-                    color: Color(0xFF304541),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: 'Tutup emoji',
-                onPressed: () => setState(() => _showEmojiPicker = false),
-                icon: const Icon(Icons.close_rounded, size: 19),
-                visualDensity: VisualDensity.compact,
-              ),
-            ],
-          ),
-          Expanded(
-            child: GridView.builder(
-              key: const Key('chat-emoji-picker'),
-              itemCount: _emojis.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 8,
-                mainAxisSpacing: 2,
-                crossAxisSpacing: 2,
-              ),
-              itemBuilder: (context, index) => InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => _insertEmoji(_emojis[index]),
-                child: Center(
-                  child: Text(
-                    _emojis[index],
-                    style: const TextStyle(fontSize: 23),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -531,14 +312,14 @@ class _ChatScreenState extends State<ChatScreen> {
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                 ),
               ),
-              _AttachmentTile(
+              ChatAttachmentTile(
                 icon: Icons.photo_library_rounded,
                 color: const Color(0xFF7C5CC4),
                 title: 'Pilih dari galeri',
                 subtitle: 'Bagikan foto dengan penjual',
                 onTap: () => Navigator.pop(context, _AttachmentAction.gallery),
               ),
-              _AttachmentTile(
+              ChatAttachmentTile(
                 icon: Icons.location_on_rounded,
                 color: const Color(0xFFE3564A),
                 title: 'Bagikan lokasi saya',
@@ -849,133 +630,6 @@ class _ChatScreenState extends State<ChatScreen> {
     final minutes = duration.inMinutes.toString().padLeft(2, '0');
     final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
     return '$minutes:$seconds';
-  }
-}
-
-class _DateDivider extends StatelessWidget {
-  const _DateDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 13),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.9),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE4ECE9)),
-        ),
-        child: const Text(
-          'HARI INI',
-          style: TextStyle(
-            color: Color(0xFF71827F),
-            fontSize: 9,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ContactAvatar extends StatelessWidget {
-  final String name;
-  final double size;
-
-  const _ContactAvatar({required this.name, required this.size});
-
-  @override
-  Widget build(BuildContext context) {
-    final initial = name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.2),
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.45),
-          width: 1.4,
-        ),
-      ),
-      child: Text(
-        initial,
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: size * 0.42,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    );
-  }
-}
-
-class _AttachmentTile extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _AttachmentTile({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(
-        backgroundColor: color.withValues(alpha: 0.12),
-        child: Icon(icon, color: color),
-      ),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-      subtitle: Text(subtitle),
-      onTap: onTap,
-    );
-  }
-}
-
-class _PulsingRecordDot extends StatefulWidget {
-  const _PulsingRecordDot();
-
-  @override
-  State<_PulsingRecordDot> createState() => _PulsingRecordDotState();
-}
-
-class _PulsingRecordDotState extends State<_PulsingRecordDot>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 850),
-  )..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: Tween<double>(begin: 0.35, end: 1).animate(_controller),
-      child: Container(
-        width: 9,
-        height: 9,
-        decoration: const BoxDecoration(
-          color: Color(0xFFE3564A),
-          shape: BoxShape.circle,
-        ),
-      ),
-    );
   }
 }
 
