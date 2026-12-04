@@ -1,0 +1,52 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:provider/provider.dart';
+
+import '../data/lapak_repository.dart';
+import '../services/lapak_service.dart';
+import '../viewmodels/main_navigation_view_model.dart';
+
+class AppDependencies extends StatelessWidget {
+  final Widget child;
+  final LapakRepository? lapakRepository;
+  final LapakService? lapakService;
+  final Duration serviceResponseDelay;
+
+  const AppDependencies({
+    super.key,
+    required this.child,
+    this.lapakRepository,
+    this.lapakService,
+    this.serviceResponseDelay = const Duration(milliseconds: 500),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        Provider<LapakRepository>(
+          create: (_) => lapakRepository ?? SharedPreferencesLapakRepository(),
+        ),
+        Provider<LapakService>(
+          create: (context) =>
+              lapakService ??
+              LapakService(
+                repository: context.read<LapakRepository>(),
+                responseDelay: serviceResponseDelay,
+              ),
+        ),
+        ChangeNotifierProvider<MainNavigationViewModel>(
+          create: (context) {
+            final viewModel = MainNavigationViewModel(
+              service: context.read<LapakService>(),
+            );
+            unawaited(viewModel.loadLapak());
+            return viewModel;
+          },
+        ),
+      ],
+      child: child,
+    );
+  }
+}

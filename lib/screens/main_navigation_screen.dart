@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/lapak_model.dart';
-import '../services/lapak_service.dart';
 import '../viewmodels/main_navigation_view_model.dart';
 import 'chat_list_screen.dart';
 import 'detail_lapak_screen.dart';
@@ -13,9 +13,7 @@ import 'notifications_screen.dart';
 import 'profile_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
-  const MainNavigationScreen({super.key, required this.service});
-
-  final LapakService service;
+  const MainNavigationScreen({super.key});
 
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
@@ -27,14 +25,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = MainNavigationViewModel(service: widget.service);
-    unawaited(_viewModel.loadLapak());
-  }
-
-  @override
-  void dispose() {
-    _viewModel.dispose();
-    super.dispose();
+    _viewModel = context.read<MainNavigationViewModel>();
   }
 
   void _retryLoading() {

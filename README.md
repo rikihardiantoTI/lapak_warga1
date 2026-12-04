@@ -37,6 +37,8 @@ lib/
   app/
     theme/                 Tema aplikasi
     lapak_warga_app.dart   Komposisi MaterialApp dan dependensi aplikasi
+  di/
+    app_dependencies.dart  Wiring repository, service, dan ViewModel
   data/
     lapak_repository.dart  Kontrak CRUD dan implementasi repository
     lapak_store.dart       Penyimpanan key-value lokal lintas platform
@@ -67,10 +69,13 @@ dilengkapi dengan database/API.
 
 `LapakRepository` menyediakan operasi asinkron untuk membaca semua lapak,
 mencari berdasarkan ID, menambah, memperbarui, dan menghapus. `LapakService`
-mengatur alur aplikasi di atas repository. `MainNavigationViewModel` mengelola
-state loading, error, penyimpanan, daftar lapak, dan tab; UI berlangganan
-perubahannya melalui `ListenableBuilder`. Jeda `Future.delayed` pada service
-hanya simulasi waktu respons, bukan koneksi internet atau backend sungguhan.
+mengatur alur aplikasi di atas repository. `AppDependencies` menggunakan
+Provider untuk menyuntikkan repository, service, dan `MainNavigationViewModel`
+ke widget aplikasi. ViewModel mengelola state loading, error, penyimpanan,
+daftar lapak, dan tab; UI berlangganan perubahannya melalui `ListenableBuilder`.
+Repository/service dapat dioverride ketika membuat `LapakWargaApp`, misalnya
+untuk pengujian. Jeda `Future.delayed` pada service hanya simulasi waktu
+respons, bukan koneksi internet atau backend sungguhan.
 
 ## Model dan JSON
 
