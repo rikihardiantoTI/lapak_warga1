@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../models/lapak_model.dart';
 import '../services/lapak_service.dart';
+import '../viewmodels/main_navigation_view_model.dart';
 import 'chat_list_screen.dart';
 import 'detail_lapak_screen.dart';
 import 'lapak_form_screen.dart';
@@ -19,18 +22,23 @@ class MainNavigationScreen extends StatefulWidget {
 }
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
-  int _selectedIndex = 0;
-  bool _isSavingListing = false;
-  late Future<List<LapakItem>> _lapakFuture;
+  late final MainNavigationViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
-    _lapakFuture = widget.service.loadLapak();
+    _viewModel = MainNavigationViewModel(service: widget.service);
+    unawaited(_viewModel.loadLapak());
+  }
+
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
   }
 
   void _retryLoading() {
-    setState(() => _lapakFuture = widget.service.loadLapak());
+    unawaited(_viewModel.loadLapak());
   }
 
   void _openDetail(LapakItem item) {
@@ -54,20 +62,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
     if (item == null || !mounted) return;
 
-    setState(() => _isSavingListing = true);
-    try {
-      final items = await widget.service.addLapak(item);
-      if (!mounted) return;
-      setState(() {
-        _lapakFuture = Future.value(items);
-        _selectedIndex = 0;
-      });
-      _showMessage('Lapak berhasil ditambahkan di perangkat ini.');
-    } on Exception catch (error) {
-      if (mounted) _showMessage('Lapak gagal ditambahkan: $error');
-    } finally {
-      if (mounted) setState(() => _isSavingListing = false);
-    }
+    await _viewModel.addLapak(item);
+    if (!mounted) return;
+
+    final error = _viewModel.saveError;
+    _showMessage(
+      error == null
+          ? 'Lapak berhasil ditambahkan di perangkat ini.'
+          : 'Lapak gagal ditambahkan: $error',
+    );
   }
 
   void _showMessage(String message) {
@@ -146,25 +149,26 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: IndexedStack(index: _selectedIndex, children: pages),
+        child: IndexedStack(index: _viewModel.selectedIndex, children: pages),
       ),
-      floatingActionButton: _selectedIndex < 2
+      floatingActionButton: _viewModel.selectedIndex < 2
           ? FloatingActionButton.extended(
-              onPressed: _isSavingListing ? null : _openCreateListing,
-              icon: _isSavingListing
+              onPressed: _viewModel.isSavingListing ? null : _openCreateListing,
+              icon: _viewModel.isSavingListing
                   ? const SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.add_rounded),
-              label: Text(_isSavingListing ? 'Menyimpan...' : 'Buka lapak'),
+              label: Text(
+                _viewModel.isSavingListing ? 'Menyimpan...' : 'Buka lapak',
+              ),
             )
           : null,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) =>
-            setState(() => _selectedIndex = index),
+        selectedIndex: _viewModel.selectedIndex,
+        onDestinationSelected: _viewModel.selectTab,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.storefront_outlined),
@@ -193,21 +197,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<LapakItem>>(
-      future: _lapakFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return _buildLoading();
-        }
-        if (snapshot.hasError) return _buildError(snapshot.error!);
-
-        final items = snapshot.data;
-        if (items == null) {
-          return _buildError(
-            StateError('Service selesai tanpa mengembalikan data lapak.'),
-          );
-        }
-        return _buildNavigation(items);
+    return ListenableBuilder(
+      listenable: _viewModel,
+      builder: (context, _) {
+        if (_viewModel.isLoading) return _buildLoading();
+        final error = _viewModel.loadError;
+        if (error != null) return _buildError(error);
+        return _buildNavigation(_viewModel.items);
       },
     );
   }

@@ -43,6 +43,8 @@ lib/
     lapak_seed_data.dart   Data contoh untuk demonstrasi
   services/
     lapak_service.dart     Alur async pemuatan dan perubahan lapak
+  viewmodels/
+    main_navigation_view_model.dart State navigasi dan data untuk UI
   models/                  Model domain
   screens/                 Halaman dan alur navigasi
   widgets/                 Komponen UI yang digunakan ulang
@@ -65,8 +67,10 @@ dilengkapi dengan database/API.
 
 `LapakRepository` menyediakan operasi asinkron untuk membaca semua lapak,
 mencari berdasarkan ID, menambah, memperbarui, dan menghapus. `LapakService`
-mengatur alur aplikasi di atas repository. Jeda `Future.delayed` pada service
-hanya simulasi waktu respons; itu bukan koneksi internet atau backend sungguhan.
+mengatur alur aplikasi di atas repository. `MainNavigationViewModel` mengelola
+state loading, error, penyimpanan, daftar lapak, dan tab; UI berlangganan
+perubahannya melalui `ListenableBuilder`. Jeda `Future.delayed` pada service
+hanya simulasi waktu respons, bukan koneksi internet atau backend sungguhan.
 
 ## Model dan JSON
 
