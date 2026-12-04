@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lapak_warga/data/favorite_listings_repository.dart';
+import 'package:lapak_warga/di/app_dependencies.dart';
 import 'package:lapak_warga/models/lapak_model.dart';
 import 'package:lapak_warga/screens/detail_lapak_screen.dart';
 import 'package:lapak_warga/screens/lapak_form_screen.dart';
@@ -124,11 +126,90 @@ void main() {
     expect(tester.widget<ChoiceChip>(customCategoryChip).selected, isTrue);
 
     await tester.pumpWidget(
-      MaterialApp(home: DetailLapakScreen(item: createdItem!)),
+      AppDependencies(
+        favoriteListingsRepository: InMemoryFavoriteListingsRepository(),
+        child: MaterialApp(home: DetailLapakScreen(item: createdItem!)),
+      ),
     );
     expect(find.text('Jasa ganti oli'), findsOneWidget);
     expect(find.text('Jasa ganti mesin'), findsOneWidget);
     expect(find.text('Rp 25.000'), findsOneWidget);
     expect(find.text('Rp 150.000'), findsOneWidget);
+  });
+
+  testWidgets('Edit listing form keeps its identity and existing data', (
+    WidgetTester tester,
+  ) async {
+    final original = LapakItem(
+      id: 'existing-listing',
+      judul: 'Lapak lama',
+      pemilik: 'Budi Santoso',
+      kategori: 'Jasa Tukang',
+      deskripsi: 'Deskripsi lama',
+      estimasiHarga: 'Rp 20.000',
+      daftarHarga: const [
+        LapakPriceItem(nama: 'Servis ringan', harga: 'Rp 20.000'),
+      ],
+      noHp: '081234567890',
+      alamat: 'RT 02 / RW 05',
+      latitude: -6.9215,
+      longitude: 106.9261,
+      jarak: '250 m',
+      isBuka: true,
+      fotoUrls: const ['image.jpg'],
+    );
+    LapakItem? updatedItem;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: FilledButton(
+                onPressed: () async {
+                  updatedItem = await Navigator.of(context).push<LapakItem>(
+                    MaterialPageRoute(
+                      builder: (_) => LapakFormScreen(initialItem: original),
+                    ),
+                  );
+                },
+                child: const Text('Edit lapak'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Edit lapak'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextFormField>(find.byKey(const Key('listing-title')))
+          .controller!
+          .text,
+      'Lapak lama',
+    );
+    await tester.enterText(
+      find.byKey(const Key('listing-title')),
+      'Lapak diperbarui',
+    );
+    tester.binding.focusManager.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+
+    final saveButton = find.text('Simpan perubahan');
+    await tester.scrollUntilVisible(
+      saveButton,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    expect(updatedItem?.id, original.id);
+    expect(updatedItem?.judul, 'Lapak diperbarui');
+    expect(updatedItem?.fotoUrls, original.fotoUrls);
+    expect(updatedItem?.daftarHarga.single.nama, 'Servis ringan');
+    expect(updatedItem?.daftarHarga.single.harga, 'Rp 20.000');
   });
 }

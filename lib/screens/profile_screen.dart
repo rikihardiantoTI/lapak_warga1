@@ -2,8 +2,21 @@ import 'package:flutter/material.dart';
 
 class ProfileScreen extends StatefulWidget {
   final VoidCallback onCreateListing;
+  final VoidCallback onOpenMyListings;
+  final VoidCallback onOpenFavorites;
+  final VoidCallback onOpenHelp;
+  final VoidCallback onOpenGuidelines;
+  final VoidCallback onOpenAbout;
 
-  const ProfileScreen({super.key, required this.onCreateListing});
+  const ProfileScreen({
+    super.key,
+    required this.onCreateListing,
+    required this.onOpenMyListings,
+    required this.onOpenFavorites,
+    required this.onOpenHelp,
+    required this.onOpenGuidelines,
+    required this.onOpenAbout,
+  });
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -159,6 +172,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onTap: widget.onCreateListing,
             ),
             _ProfileMenuItem(
+              icon: Icons.storefront_outlined,
+              title: 'Lapak saya',
+              subtitle: 'Lihat, edit, atau hapus lapak milik Anda',
+              onTap: widget.onOpenMyListings,
+            ),
+            _ProfileMenuItem(
+              icon: Icons.favorite_border_rounded,
+              title: 'Lapak tersimpan',
+              subtitle: 'Daftar lapak yang Anda tandai',
+              onTap: widget.onOpenFavorites,
+            ),
+            _ProfileMenuItem(
               icon: Icons.home_outlined,
               title: 'Alamat rumah',
               subtitle: 'Blok C3 No. 12, RT 02 / RW 05',
@@ -180,20 +205,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.notifications_none_rounded,
               title: 'Pengaturan notifikasi',
               subtitle: 'Atur pengingat dan pemberitahuan',
-              isLast: true,
               onTap: () => _showInfo(
                 context,
                 'Pengaturan notifikasi belum tersedia di versi demo ini.',
               ),
             ),
+            _ProfileMenuItem(
+              icon: Icons.groups_outlined,
+              title: 'Panduan komunitas',
+              subtitle: 'Ketentuan berinteraksi dan menjaga keamanan',
+              onTap: widget.onOpenGuidelines,
+            ),
+            _ProfileMenuItem(
+              icon: Icons.info_outline_rounded,
+              title: 'Tentang aplikasi',
+              subtitle: 'Tujuan dan batasan prototipe',
+              isLast: true,
+              onTap: widget.onOpenAbout,
+            ),
           ],
         ),
         const SizedBox(height: 14),
         OutlinedButton.icon(
-          onPressed: () => _showInfo(
-            context,
-            'Aplikasi ini masih berjalan dalam mode demo lokal.',
-          ),
+          onPressed: widget.onOpenHelp,
           icon: const Icon(Icons.help_outline_rounded),
           label: const Text('Bantuan & informasi aplikasi'),
           style: OutlinedButton.styleFrom(

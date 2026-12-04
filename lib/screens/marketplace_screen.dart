@@ -12,6 +12,8 @@ class MarketplaceScreen extends StatefulWidget {
   final bool showWelcome;
   final ValueChanged<LapakItem> onOpenDetail;
   final VoidCallback? onOpenNotifications;
+  final VoidCallback? onOpenSearch;
+  final VoidCallback? onOpenFavorites;
 
   const MarketplaceScreen({
     super.key,
@@ -19,6 +21,8 @@ class MarketplaceScreen extends StatefulWidget {
     required this.title,
     required this.onOpenDetail,
     this.onOpenNotifications,
+    this.onOpenSearch,
+    this.onOpenFavorites,
     this.initialCategory,
     this.showWelcome = false,
   });
@@ -218,6 +222,16 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                     foregroundColor: const Color(0xFF263B38),
                   ),
                   icon: const Icon(Icons.notifications_none_rounded),
+                ),
+                IconButton(
+                  tooltip: 'Cari lapak',
+                  onPressed: widget.onOpenSearch,
+                  icon: const Icon(Icons.search_rounded),
+                ),
+                IconButton(
+                  tooltip: 'Lapak tersimpan',
+                  onPressed: widget.onOpenFavorites,
+                  icon: const Icon(Icons.favorite_border_rounded),
                 ),
               ],
             ),

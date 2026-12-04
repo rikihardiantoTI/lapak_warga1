@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/lapak_model.dart';
+import '../viewmodels/favorite_listings_view_model.dart';
 import 'chat_screen.dart';
 
 class DetailLapakScreen extends StatefulWidget {
@@ -16,9 +18,20 @@ class DetailLapakScreen extends StatefulWidget {
 }
 
 class _DetailLapakScreenState extends State<DetailLapakScreen> {
-  bool _isFavorite = false;
-
   LapakItem get item => widget.item;
+
+  Future<void> _toggleFavorite() async {
+    final viewModel = context.read<FavoriteListingsViewModel>();
+    final saved = await viewModel.toggle(item.id);
+    if (!mounted) return;
+    final message = saved
+        ? viewModel.contains(item.id)
+              ? 'Lapak disimpan ke favorit.'
+              : 'Lapak dihapus dari favorit.'
+        : 'Favorit gagal disimpan: ${viewModel.error}';
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
 
   Future<void> _openExternalLink(Uri uri, String failureMessage) async {
     final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -53,6 +66,9 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isFavorite = context.watch<FavoriteListingsViewModel>().contains(
+      item.id,
+    );
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -73,17 +89,17 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
             ),
             actions: [
               IconButton(
-                tooltip: _isFavorite
+                tooltip: isFavorite
                     ? 'Hapus dari favorit'
                     : 'Simpan ke favorit',
-                onPressed: () => setState(() => _isFavorite = !_isFavorite),
+                onPressed: _toggleFavorite,
                 icon: CircleAvatar(
                   backgroundColor: const Color(0xB3000000),
                   child: Icon(
-                    _isFavorite
+                    isFavorite
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,
-                    color: _isFavorite ? const Color(0xFFFF8B80) : Colors.white,
+                    color: isFavorite ? const Color(0xFFFF8B80) : Colors.white,
                     size: 20,
                   ),
                 ),

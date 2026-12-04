@@ -5,12 +5,19 @@ import 'package:provider/provider.dart';
 
 import '../models/lapak_model.dart';
 import '../viewmodels/main_navigation_view_model.dart';
+import 'about_app_screen.dart';
 import 'chat_list_screen.dart';
+import 'community_guidelines_screen.dart';
 import 'detail_lapak_screen.dart';
+import 'edit_listing_screen.dart';
+import 'favorite_listings_screen.dart';
+import 'help_center_screen.dart';
 import 'lapak_form_screen.dart';
 import 'marketplace_screen.dart';
+import 'my_listings_screen.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
+import 'search_listings_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -44,6 +51,66 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         builder: (_) =>
             NotificationsScreen(items: items, onOpenDetail: _openDetail),
       ),
+    );
+  }
+
+  void _openSearch(List<LapakItem> items) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            SearchListingsScreen(items: items, onOpenDetail: _openDetail),
+      ),
+    );
+  }
+
+  void _openFavorites(List<LapakItem> items) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            FavoriteListingsScreen(items: items, onOpenDetail: _openDetail),
+      ),
+    );
+  }
+
+  void _openMyListings(List<LapakItem> items) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MyListingsScreen(
+          onCreate: _openCreateListing,
+          onEdit: _editListing,
+          onDelete: _deleteListing,
+          onOpenDetail: _openDetail,
+        ),
+      ),
+    );
+  }
+
+  void _openInformationPage(Widget page) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  }
+
+  Future<void> _editListing(LapakItem item) async {
+    final updatedItem = await Navigator.of(context).push<LapakItem>(
+      MaterialPageRoute(builder: (_) => EditListingScreen(item: item)),
+    );
+    if (updatedItem == null || !mounted) return;
+
+    await _viewModel.updateLapak(updatedItem);
+    if (!mounted) return;
+    _showMessage(
+      _viewModel.saveError == null
+          ? 'Perubahan lapak berhasil disimpan.'
+          : 'Perubahan lapak gagal disimpan: ${_viewModel.saveError}',
+    );
+  }
+
+  Future<void> _deleteListing(LapakItem item) async {
+    await _viewModel.deleteLapak(item.id);
+    if (!mounted) return;
+    _showMessage(
+      _viewModel.saveError == null
+          ? 'Lapak berhasil dihapus dari perangkat ini.'
+          : 'Lapak gagal dihapus: ${_viewModel.saveError}',
     );
   }
 
@@ -126,6 +193,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         showWelcome: true,
         onOpenDetail: _openDetail,
         onOpenNotifications: () => _openNotifications(items),
+        onOpenSearch: () => _openSearch(items),
+        onOpenFavorites: () => _openFavorites(items),
       ),
       MarketplaceScreen(
         items: items.where((item) => item.kategori == 'Jasa Tukang').toList(),
@@ -134,7 +203,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         onOpenDetail: _openDetail,
       ),
       ChatListScreen(items: items, onOpenLapak: _openDetail),
-      ProfileScreen(onCreateListing: _openCreateListing),
+      ProfileScreen(
+        onCreateListing: _openCreateListing,
+        onOpenMyListings: () => _openMyListings(items),
+        onOpenFavorites: () => _openFavorites(items),
+        onOpenHelp: () => _openInformationPage(const HelpCenterScreen()),
+        onOpenGuidelines: () =>
+            _openInformationPage(const CommunityGuidelinesScreen()),
+        onOpenAbout: () => _openInformationPage(const AboutAppScreen()),
+      ),
     ];
 
     return Scaffold(

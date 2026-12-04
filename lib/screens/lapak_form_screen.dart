@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../models/lapak_model.dart';
 
 class LapakFormScreen extends StatefulWidget {
-  const LapakFormScreen({super.key});
+  const LapakFormScreen({super.key, this.initialItem});
+
+  final LapakItem? initialItem;
 
   @override
   State<LapakFormScreen> createState() => _LapakFormScreenState();
@@ -19,9 +21,45 @@ class _LapakFormScreenState extends State<LapakFormScreen> {
   final _phoneController = TextEditingController();
   final _addressController = TextEditingController(text: 'RT 02 / RW 05');
   final _customCategoryController = TextEditingController();
-  final List<_PriceItemControllers> _priceItems = [_PriceItemControllers()];
+  final List<_PriceItemControllers> _priceItems = [];
   String _category = 'Jual Beli';
   bool _isOpen = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final item = widget.initialItem;
+    if (item == null) {
+      _priceItems.add(_PriceItemControllers());
+      return;
+    }
+
+    _titleController.text = item.judul;
+    _ownerController.text = item.pemilik;
+    _descriptionController.text = item.deskripsi;
+    _phoneController.text = item.noHp;
+    _addressController.text = item.alamat;
+    _isOpen = item.isBuka;
+    if (const {
+      'Jual Beli',
+      'Jasa Tukang',
+      'Info Warga',
+    }.contains(item.kategori)) {
+      _category = item.kategori;
+    } else {
+      _category = _customCategory;
+      _customCategoryController.text = item.kategori;
+    }
+
+    final prices = item.daftarHarga.isEmpty
+        ? [LapakPriceItem(nama: item.judul, harga: item.estimasiHarga)]
+        : item.daftarHarga;
+    _priceItems.addAll(
+      prices.map(
+        (price) => _PriceItemControllers(name: price.nama, price: price.harga),
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -41,8 +79,8 @@ class _LapakFormScreenState extends State<LapakFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Buka lapak',
+        title: Text(
+          widget.initialItem == null ? 'Buka lapak' : 'Edit lapak',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
@@ -227,7 +265,11 @@ class _LapakFormScreenState extends State<LapakFormScreen> {
             FilledButton.icon(
               onPressed: _publish,
               icon: const Icon(Icons.publish_rounded),
-              label: const Text('Terbitkan lapak'),
+              label: Text(
+                widget.initialItem == null
+                    ? 'Terbitkan lapak'
+                    : 'Simpan perubahan',
+              ),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(54),
                 shape: RoundedRectangleBorder(
@@ -408,22 +450,35 @@ class _LapakFormScreenState extends State<LapakFormScreen> {
           ),
         )
         .toList();
-    final item = LapakItem(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
-      judul: _titleController.text.trim(),
-      pemilik: _ownerController.text.trim(),
-      kategori: category,
-      deskripsi: _descriptionController.text.trim(),
-      estimasiHarga: prices.first.harga,
-      daftarHarga: prices,
-      noHp: _phoneController.text.trim(),
-      alamat: _addressController.text.trim(),
-      latitude: -6.9215,
-      longitude: 106.9261,
-      jarak: 'Dekat Anda',
-      isBuka: _isOpen,
-      fotoUrls: const [],
-    );
+    final initialItem = widget.initialItem;
+    final item = initialItem == null
+        ? LapakItem(
+            id: DateTime.now().microsecondsSinceEpoch.toString(),
+            judul: _titleController.text.trim(),
+            pemilik: _ownerController.text.trim(),
+            kategori: category,
+            deskripsi: _descriptionController.text.trim(),
+            estimasiHarga: prices.first.harga,
+            daftarHarga: prices,
+            noHp: _phoneController.text.trim(),
+            alamat: _addressController.text.trim(),
+            latitude: -6.9215,
+            longitude: 106.9261,
+            jarak: 'Dekat Anda',
+            isBuka: _isOpen,
+            fotoUrls: const [],
+          )
+        : initialItem.copyWith(
+            judul: _titleController.text.trim(),
+            pemilik: _ownerController.text.trim(),
+            kategori: category,
+            deskripsi: _descriptionController.text.trim(),
+            estimasiHarga: prices.first.harga,
+            daftarHarga: prices,
+            noHp: _phoneController.text.trim(),
+            alamat: _addressController.text.trim(),
+            isBuka: _isOpen,
+          );
     Navigator.of(context).pop(item);
   }
 }
@@ -473,8 +528,12 @@ class _FormSectionTitle extends StatelessWidget {
 }
 
 class _PriceItemControllers {
-  final nameController = TextEditingController();
-  final priceController = TextEditingController();
+  _PriceItemControllers({String? name, String? price})
+    : nameController = TextEditingController(text: name),
+      priceController = TextEditingController(text: price);
+
+  final TextEditingController nameController;
+  final TextEditingController priceController;
 
   void dispose() {
     nameController.dispose();

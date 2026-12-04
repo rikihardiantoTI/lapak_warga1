@@ -3,14 +3,19 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 
+import '../data/favorite_listings_repository.dart';
 import '../data/lapak_repository.dart';
+import '../data/lapak_store.dart';
 import '../services/lapak_service.dart';
+import '../viewmodels/favorite_listings_view_model.dart';
 import '../viewmodels/main_navigation_view_model.dart';
 
 class AppDependencies extends StatelessWidget {
   final Widget child;
   final LapakRepository? lapakRepository;
   final LapakService? lapakService;
+  final LapakStore? lapakStore;
+  final FavoriteListingsRepository? favoriteListingsRepository;
   final Duration serviceResponseDelay;
 
   const AppDependencies({
@@ -18,6 +23,8 @@ class AppDependencies extends StatelessWidget {
     required this.child,
     this.lapakRepository,
     this.lapakService,
+    this.lapakStore,
+    this.favoriteListingsRepository,
     this.serviceResponseDelay = const Duration(milliseconds: 500),
   });
 
@@ -26,7 +33,16 @@ class AppDependencies extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider<LapakRepository>(
-          create: (_) => lapakRepository ?? SharedPreferencesLapakRepository(),
+          create: (_) =>
+              lapakRepository ??
+              SharedPreferencesLapakRepository(store: lapakStore),
+        ),
+        Provider<FavoriteListingsRepository>(
+          create: (_) =>
+              favoriteListingsRepository ??
+              LocalFavoriteListingsRepository(
+                store: lapakStore ?? SharedPreferencesLapakStore(),
+              ),
         ),
         Provider<LapakService>(
           create: (context) =>
@@ -42,6 +58,15 @@ class AppDependencies extends StatelessWidget {
               service: context.read<LapakService>(),
             );
             unawaited(viewModel.loadLapak());
+            return viewModel;
+          },
+        ),
+        ChangeNotifierProvider<FavoriteListingsViewModel>(
+          create: (context) {
+            final viewModel = FavoriteListingsViewModel(
+              repository: context.read<FavoriteListingsRepository>(),
+            );
+            unawaited(viewModel.load());
             return viewModel;
           },
         ),

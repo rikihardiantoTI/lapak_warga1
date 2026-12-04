@@ -63,6 +63,46 @@ class MainNavigationViewModel extends ChangeNotifier {
     }
   }
 
+  Future<void> updateLapak(LapakItem item) async {
+    if (_isDisposed || _isSavingListing) return;
+
+    _isSavingListing = true;
+    _saveError = null;
+    notifyListeners();
+
+    try {
+      _items = await service.updateLapak(item);
+      if (_isDisposed) return;
+    } on Exception catch (error) {
+      if (!_isDisposed) _saveError = error;
+    } finally {
+      if (!_isDisposed) {
+        _isSavingListing = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> deleteLapak(String id) async {
+    if (_isDisposed || _isSavingListing) return;
+
+    _isSavingListing = true;
+    _saveError = null;
+    notifyListeners();
+
+    try {
+      _items = await service.deleteLapak(id);
+      if (_isDisposed) return;
+    } on Exception catch (error) {
+      if (!_isDisposed) _saveError = error;
+    } finally {
+      if (!_isDisposed) {
+        _isSavingListing = false;
+        notifyListeners();
+      }
+    }
+  }
+
   void selectTab(int index) {
     if (_isDisposed || index == _selectedIndex) return;
     _selectedIndex = index;
