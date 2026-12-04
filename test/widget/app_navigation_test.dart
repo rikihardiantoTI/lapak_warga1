@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lapak_warga/app/lapak_warga_app.dart';
 import 'package:lapak_warga/data/favorite_listings_repository.dart';
-import 'package:lapak_warga/data/lapak_repository.dart';
 import 'package:lapak_warga/data/lapak_seed_data.dart';
-import 'package:lapak_warga/screens/main_navigation_screen.dart';
+import 'package:lapak_warga/data/repositories/community_info_repository.dart';
+import 'package:lapak_warga/data/repositories/lapak_repository.dart';
+import 'package:lapak_warga/ui/shell/app_shell.dart';
 import 'package:lapak_warga/services/lapak_service.dart';
 import 'package:lapak_warga/viewmodels/main_navigation_view_model.dart';
 import 'package:provider/provider.dart';
+
+import '../support/in_memory_lapak_store.dart';
 
 void main() {
   testWidgets('App renders marketplace and navigation', (
@@ -15,6 +18,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       LapakWargaApp(
+        lapakStore: InMemoryLapakStore(),
         lapakService: LapakService(
           repository: InMemoryLapakRepository(),
           responseDelay: Duration.zero,
@@ -25,21 +29,22 @@ void main() {
 
     expect(find.text('Lapak Warga'), findsOneWidget);
     expect(find.text('Belanja dekat, kenal tetangga.'), findsOneWidget);
-    expect(find.text('Layanan'), findsOneWidget);
-
     await tester.tap(find.byTooltip('Notifikasi'));
     await tester.pumpAndSettle();
     expect(find.text('Kerja bakti lingkungan'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Layanan'));
+    await tester.tap(find.text('Kategori'));
     await tester.pumpAndSettle();
-    expect(find.text('Layanan warga'), findsOneWidget);
+    expect(find.text('Lapak berdasarkan kategori'), findsOneWidget);
+    await tester.tap(find.text('Info Warga'));
+    await tester.pumpAndSettle();
+    expect(find.text('Informasi Posyandu RW 05'), findsOneWidget);
 
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    expect(find.text('Identitas lapak'), findsOneWidget);
+    expect(find.text('Status lapak'), findsOneWidget);
   });
 
   testWidgets('App wires an injected repository into the screen state', (
@@ -52,6 +57,7 @@ void main() {
 
     await tester.pumpWidget(
       LapakWargaApp(
+        lapakStore: InMemoryLapakStore(),
         lapakRepository: InMemoryLapakRepository(
           initialItems: [injectedListing],
         ),
@@ -60,11 +66,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final screenContext = tester.element(find.byType(MainNavigationScreen));
+    final screenContext = tester.element(find.byType(AppShell));
     final viewModel = Provider.of<MainNavigationViewModel>(
       screenContext,
       listen: false,
     );
+    await tester.pumpAndSettle();
     expect(viewModel.items.single.id, 'injected-listing');
 
     final listingTitle = find.text('Lapak dari repository DI');
@@ -83,6 +90,7 @@ void main() {
     final firstItem = sampleLapakItems.first;
     await tester.pumpWidget(
       LapakWargaApp(
+        lapakStore: InMemoryLapakStore(),
         lapakRepository: InMemoryLapakRepository(initialItems: [firstItem]),
         favoriteListingsRepository: InMemoryFavoriteListingsRepository(
           initialIds: {firstItem.id},
@@ -123,6 +131,7 @@ void main() {
     final ownedListing = sampleLapakItems.first.copyWith(id: 'owned-listing');
     await tester.pumpWidget(
       LapakWargaApp(
+        lapakStore: InMemoryLapakStore(),
         lapakRepository: InMemoryLapakRepository(initialItems: [ownedListing]),
         favoriteListingsRepository: InMemoryFavoriteListingsRepository(),
         serviceResponseDelay: Duration.zero,
@@ -130,7 +139,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Profil'));
+    await tester.tap(find.byTooltip('Profil'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lapak saya'));
     await tester.pumpAndSettle();
@@ -159,5 +168,55 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Hapus'));
     await tester.pumpAndSettle();
     expect(find.text('Anda belum memiliki lapak'), findsOneWidget);
+  });
+
+  testWidgets('Residents can post and filter community information', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      LapakWargaApp(
+        lapakStore: InMemoryLapakStore(),
+        lapakRepository: InMemoryLapakRepository(),
+        communityInfoRepository: InMemoryCommunityInfoRepository(),
+        serviceResponseDelay: Duration.zero,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Info warga').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Info warga'), findsWidgets);
+    expect(find.text('Kerja bakti lingkungan'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FloatingActionButton, 'Tambah info'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('submit-community-info')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bagian ini wajib diisi.'), findsNWidgets(2));
+
+    await tester.enterText(
+      find.byKey(const Key('community-info-title')),
+      'Jadwal ronda malam',
+    );
+    await tester.enterText(
+      find.byKey(const Key('community-info-description')),
+      'Warga berkumpul di pos ronda pukul 20.00.',
+    );
+    await tester.enterText(
+      find.byKey(const Key('community-info-publisher')),
+      'Budi Santoso',
+    );
+    await tester.tap(find.byKey(const Key('submit-community-info')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jadwal ronda malam'), findsOneWidget);
+    expect(
+      find.text('Informasi berhasil disimpan di perangkat ini.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Info RW'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jadwal ronda malam'), findsOneWidget);
   });
 }

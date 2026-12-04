@@ -7,6 +7,7 @@ import '../models/lapak_model.dart';
 import '../viewmodels/main_navigation_view_model.dart';
 import 'about_app_screen.dart';
 import 'chat_list_screen.dart';
+import 'community_requests_screen.dart';
 import 'community_guidelines_screen.dart';
 import 'detail_lapak_screen.dart';
 import 'edit_listing_screen.dart';
@@ -69,6 +70,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         builder: (_) =>
             FavoriteListingsScreen(items: items, onOpenDetail: _openDetail),
       ),
+    );
+  }
+
+  void _openCommunityRequests() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const CommunityRequestsScreen()),
     );
   }
 
@@ -195,6 +202,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         onOpenNotifications: () => _openNotifications(items),
         onOpenSearch: () => _openSearch(items),
         onOpenFavorites: () => _openFavorites(items),
+        onOpenCommunityRequests: _openCommunityRequests,
       ),
       MarketplaceScreen(
         items: items.where((item) => item.kategori == 'Jasa Tukang').toList(),

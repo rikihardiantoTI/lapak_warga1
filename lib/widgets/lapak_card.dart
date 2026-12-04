@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import '../models/lapak_model.dart';
 
 class LapakCard extends StatelessWidget {
@@ -60,11 +61,18 @@ class LapakCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Icon(LucideIcons.star, size: 13, color: Colors.amber.shade700),
+                        Icon(
+                          LucideIcons.star,
+                          size: 13,
+                          color: Colors.amber.shade700,
+                        ),
                         const SizedBox(width: 3),
                         Text(
                           item.rating.toStringAsFixed(1),
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ],
                     ),
@@ -93,18 +101,27 @@ class LapakCard extends StatelessWidget {
                     const SizedBox(height: 9),
                     Row(
                       children: [
-                        Icon(LucideIcons.mapPin, size: 13, color: Colors.blueGrey.shade500),
+                        Icon(
+                          LucideIcons.mapPin,
+                          size: 13,
+                          color: Colors.blueGrey.shade500,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           item.jarak,
-                          style: TextStyle(fontSize: 11, color: Colors.blueGrey.shade600),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.blueGrey.shade600,
+                          ),
                         ),
                         const Spacer(),
                         Container(
                           width: 7,
                           height: 7,
                           decoration: BoxDecoration(
-                            color: item.isBuka ? const Color(0xFF1A9A71) : Colors.grey,
+                            color: item.isBuka
+                                ? const Color(0xFF1A9A71)
+                                : Colors.grey,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -112,7 +129,9 @@ class LapakCard extends StatelessWidget {
                         Text(
                           item.isBuka ? 'Buka' : 'Tutup',
                           style: TextStyle(
-                            color: item.isBuka ? const Color(0xFF17815F) : Colors.grey.shade600,
+                            color: item.isBuka
+                                ? const Color(0xFF17815F)
+                                : Colors.grey.shade600,
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                           ),

@@ -14,6 +14,7 @@ class MarketplaceScreen extends StatefulWidget {
   final VoidCallback? onOpenNotifications;
   final VoidCallback? onOpenSearch;
   final VoidCallback? onOpenFavorites;
+  final VoidCallback? onOpenCommunityRequests;
 
   const MarketplaceScreen({
     super.key,
@@ -23,6 +24,7 @@ class MarketplaceScreen extends StatefulWidget {
     this.onOpenNotifications,
     this.onOpenSearch,
     this.onOpenFavorites,
+    this.onOpenCommunityRequests,
     this.initialCategory,
     this.showWelcome = false,
   });
@@ -232,6 +234,11 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                   tooltip: 'Lapak tersimpan',
                   onPressed: widget.onOpenFavorites,
                   icon: const Icon(Icons.favorite_border_rounded),
+                ),
+                IconButton(
+                  tooltip: 'Papan kebutuhan warga',
+                  onPressed: widget.onOpenCommunityRequests,
+                  icon: const Icon(Icons.campaign_outlined),
                 ),
               ],
             ),

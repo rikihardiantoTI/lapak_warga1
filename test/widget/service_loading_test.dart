@@ -1,8 +1,10 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lapak_warga/app/lapak_warga_app.dart';
-import 'package:lapak_warga/data/lapak_repository.dart';
+import 'package:lapak_warga/data/repositories/lapak_repository.dart';
 import 'package:lapak_warga/models/lapak_model.dart';
-import 'package:lapak_warga/services/lapak_service.dart';
+
+import '../support/in_memory_lapak_store.dart';
 
 void main() {
   testWidgets('Shows loading state while the service is waiting', (
@@ -10,14 +12,13 @@ void main() {
   ) async {
     await tester.pumpWidget(
       LapakWargaApp(
-        lapakService: LapakService(
-          repository: InMemoryLapakRepository(),
-          responseDelay: const Duration(milliseconds: 100),
-        ),
+        lapakStore: InMemoryLapakStore(),
+        lapakRepository: InMemoryLapakRepository(),
+        serviceResponseDelay: const Duration(milliseconds: 100),
       ),
     );
 
-    expect(find.text('Memuat lapak warga...'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsWidgets);
 
     await tester.pumpAndSettle();
     expect(find.text('Belanja dekat, kenal tetangga.'), findsOneWidget);
@@ -28,15 +29,14 @@ void main() {
   ) async {
     await tester.pumpWidget(
       LapakWargaApp(
-        lapakService: LapakService(
-          repository: _FailingLapakRepository(),
-          responseDelay: Duration.zero,
-        ),
+        lapakStore: InMemoryLapakStore(),
+        lapakRepository: _FailingLapakRepository(),
+        serviceResponseDelay: Duration.zero,
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Lapak gagal dimuat'), findsOneWidget);
+    expect(find.textContaining('Beranda gagal dimuat'), findsOneWidget);
     expect(find.textContaining('Data source unavailable'), findsOneWidget);
     expect(find.text('Coba lagi'), findsOneWidget);
   });
