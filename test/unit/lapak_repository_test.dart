@@ -14,7 +14,7 @@ void main() {
 
     test('adds new listings first without changing the seed data', () {
       final repository = InMemoryLapakRepository();
-      const newListing = LapakItem(
+      final newListing = LapakItem(
         id: 'new',
         judul: 'Lapak Baru',
         pemilik: 'Pemilik Baru',

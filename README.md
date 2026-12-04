@@ -58,3 +58,18 @@ unggah foto ke server, notifikasi jarak jauh, pembayaran, dan pemrosesan pesanan
 belum memakai backend. Sebelum digunakan sebagai layanan produksi, implementasi
 repository perlu diganti atau dilengkapi dengan penyimpanan persisten dan API
 yang sesuai.
+
+## Model dan JSON
+
+`LapakItem`, `LapakPriceItem`, dan `ChatMessage` memakai field `final`,
+menyediakan `copyWith`, serta memiliki pasangan `fromJson`/`toJson`.
+`fromJson` memvalidasi tipe field dan melempar `FormatException` untuk data yang
+tidak sesuai, bukan mengganti nilai yang salah secara diam-diam. List harga,
+foto, dan byte foto pesan disalin agar perubahan pada list sumber tidak
+mengubah model.
+
+Nama key JSON mengikuti nama field model. `ChatMessage.createdAt` memakai
+ISO-8601, `type` memakai nama enum (`text`, `location`, `image`, `voice`), dan
+durasi suara disimpan sebagai `audioDurationMicros`. `imageBytes` diserialisasi
+sebagai array byte dan `audioPath` adalah path lokal; format ini membantu
+pertukaran data, tetapi belum menjadi penyimpanan media lintas perangkat.

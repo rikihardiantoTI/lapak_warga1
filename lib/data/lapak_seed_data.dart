@@ -1,6 +1,6 @@
 import '../models/lapak_model.dart';
 
-const List<LapakItem> sampleLapakItems = [
+final List<LapakItem> sampleLapakItems = List.unmodifiable([
   LapakItem(
     id: '1',
     judul: 'Bengkel Motor Mas Budi',
@@ -116,4 +116,4 @@ const List<LapakItem> sampleLapakItems = [
     rating: 4.7,
     jumlahUlasan: 16,
   ),
-];
+]);
