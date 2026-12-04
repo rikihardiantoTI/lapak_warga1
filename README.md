@@ -1,12 +1,12 @@
 # Lapak Warga
 
-Aplikasi Flutter untuk membantu warga menemukan lapak, layanan, checklist
-kegiatan, dan informasi lingkungan. Empat tab utama aplikasi adalah **Beranda**,
-**Kategori**, **Checklist**, dan **Info warga**.
+Aplikasi Flutter untuk membantu warga menemukan dan mempromosikan produk serta
+jasa di lingkungan sekitar. Navigasi utama berfokus pada **Beranda**,
+**Lapak**, **Pesan**, **Tugas**, dan **Profil**.
 
-Data contoh dan data baru disimpan lokal di perangkat. Aplikasi belum memiliki
-backend, autentikasi, sinkronisasi antarperangkat, maupun publikasi informasi
-ke warga lain.
+Data contoh, lapak, favorit, dan tugas disimpan lokal di perangkat. Aplikasi
+belum memiliki backend, autentikasi, atau sinkronisasi antarperangkat. Fitur
+Pesan merupakan simulasi lokal; pesan tidak dikirim atau diterima oleh penjual.
 
 ## Persyaratan dan menjalankan aplikasi
 
@@ -27,17 +27,15 @@ flutter run
 Pilih perangkat dengan `flutter devices`, kemudian jalankan
 `flutter run -d <device-id>`. Tidak diperlukan `.env`, kredensial, atau server
 untuk mencoba aplikasi. Izin kamera, lokasi, dan mikrofon hanya diperlukan oleh
-fitur terkait pada halaman lain.
+fitur terkait pada halaman pendukung.
 
 ## Tema dan alasan pemilihan
 
-Tema aplikasi adalah **layanan dan informasi berbasis komunitas warga**.
-Lapak lokal membantu warga menemukan produk maupun jasa dari tetangga, sedangkan
-checklist dan papan informasi mendukung kegiatan lingkungan. Tema ini dipilih
-agar satu aplikasi memiliki data yang dapat ditampilkan, aksi yang dapat
-dilakukan, dan informasi yang dapat dibaca—sesuai pemisahan jenis data pada
-arsitektur tugas. Seluruh alur saat ini bersifat lokal/demo, bukan layanan
-publikasi sungguhan.
+Tema aplikasi adalah **pasar lokal warga**. Beranda menampilkan lapak di sekitar
+dan memberi jalan cepat untuk mencari, menyimpan, serta mempromosikan usaha.
+Lapak memisahkan produk dari jasa, Pesan membuka percakapan simulasi, dan Tugas
+membantu penjual mengatur pekerjaan untuk lapaknya. Informasi lingkungan umum
+tidak ditampilkan karena berada di luar fokus aplikasi.
 
 ## Struktur dan tanggung jawab
 
@@ -45,75 +43,80 @@ publikasi sungguhan.
 lib/
   app.dart                         Root MaterialApp dan parameter dependency injection
   config/dependencies.dart         MultiProvider dan composition root
-  domain/models/                   Model data utama, aksi, dan informasi
+  domain/models/                   Model lapak, tugas, dan fitur pendukung
   data/
     repositories/                  Kontrak serta implementasi penyimpanan
-    services/                      Service untuk data utama, aksi, dan informasi
+    services/                      Alur async dan simulasi waktu respons
     lapak_seed_data.dart           Data awal untuk demonstrasi
     lapak_store.dart               Abstraksi key-value storage
-  services/lapak_service.dart      Service CRUD untuk fitur lapak yang sudah ada
+  services/lapak_service.dart      Service CRUD untuk fitur lapak
   ui/
-    shell/                         Empat tab utama dan navigasi
+    shell/                         Navigasi lima halaman utama
     home/                          Beranda dan HomeViewModel
     listings/                      Kategori dan ListingCategoriesViewModel
-    checklist/                     Checklist dan ChecklistViewModel
-    community_info/                Informasi warga dan CommunityInfoViewModel
-  screens/                         Halaman fitur pendukung yang sudah ada
+    tasks/                         Daftar tugas, tambah, hapus, dan TasksViewModel
+  screens/                         Chat, detail, dan halaman fitur pendukung
   widgets/                         Komponen tampilan yang digunakan ulang
   main.dart                        Entry point
 test/
   unit/                            Model, repository, dan ViewModel
   widget/                          Tab dan alur interaksi aplikasi
+docs/screenshots/                  Screenshot halaman utama aplikasi
 ```
 
 `LapakWargaApp` merakit `AppDependencies`. Composition root mendaftarkan
-repository, service, dan ViewModel dengan `MultiProvider`. `LapakWargaService`
-mengatur alur data utama, checklist, dan informasi; `LapakService` tetap
-digunakan oleh alur CRUD lapak yang telah ada. UI mendapatkan
+repository, service, dan ViewModel dengan `MultiProvider`. UI mendapatkan
 ViewModel melalui Provider dan mendengarkan perubahan menggunakan
-`ListenableBuilder` atau `Consumer`. Repository dapat diganti melalui
-parameter aplikasi untuk pengujian.
+`ListenableBuilder` atau `Consumer`. Repository dapat diganti melalui parameter
+aplikasi untuk pengujian. `Future.delayed` pada service hanya mensimulasikan
+waktu respons, bukan koneksi backend.
 
-### Tiga jenis data pada tema aplikasi
+### Data aplikasi
 
-| Jenis pada tugas | Model | Sumber dan pemakaian |
+| Peran | Model | Pemakaian |
 | --- | --- | --- |
-| Data utama | `LapakItem` | Repository lapak; ditampilkan pada Beranda dan kategori Jual Beli, Jasa Tukang, serta Info Warga. |
-| Data aksi | `CommunityTask` | `CommunityTaskRepository`; warga menandai checklist selesai atau belum selesai. Perubahan memperbarui badge dan Beranda. |
-| Data informasi | `CommunityInfo` | Repository informasi; kabar lingkungan dapat dibaca dan difilter menurut kategori. |
+| Data utama | `LapakItem` | Daftar lapak di Beranda dan Kategori. |
+| Tugas lapak | `CommunityTask` | Tugas buatan pengguna yang dapat ditandai selesai atau dihapus. |
+| Percakapan | `ChatMessage` | Pesan, foto, lokasi, dan voice note pada simulasi chat lokal. |
 
-Setiap jenis disediakan dengan setidaknya lima data contoh. Model memiliki field
-immutable serta serialisasi JSON. Repository mengatur baca/tulis data, sedangkan
-`LapakWargaService` menyediakan operasi async. Jeda `Future.delayed` pada service
-mensimulasikan waktu respons dan bukan koneksi backend.
+Repository mengatur baca/tulis data, service mengatur operasi asinkron, dan
+ViewModel menyimpan state untuk masing-masing halaman. Tugas lapak dapat dibuat
+dengan judul, catatan opsional, serta kategori seperti Produk, Pesanan, atau
+Promosi; perubahan disimpan lokal pada perangkat.
 
-## Empat tab dan bukti screenshot
+## Screenshot UI yang perlu ditambahkan
 
-Untuk mengumpulkan bukti visual, jalankan aplikasi pada emulator/perangkat dan
-simpan screenshot nyata dari masing-masing kondisi berikut. README ini tidak
-mengklaim screenshot yang belum diambil.
+Ambil screenshot langsung dari emulator/perangkat setelah menjalankan aplikasi.
+Simpan manual sebagai PNG di `docs/screenshots/` dengan nama dan kondisi ini:
 
-| Bukti | Kondisi yang ditampilkan |
+| Nama file | Foto yang perlu diambil |
 | --- | --- |
-| Beranda | Daftar lapak serta ringkasan checklist warga yang belum selesai. |
-| Kategori | Segmen Jual Beli, Jasa Tukang, dan Info Warga; pilih Info Warga untuk melihat data contoh. |
-| Checklist sebelum | Bagian Belum selesai, jumlah tugas, dan badge pada tab Checklist. |
-| Checklist sesudah | Centang salah satu tugas; pastikan tugas berpindah ke Selesai dan jumlah/badge berkurang. |
-| Info warga | Daftar kabar, filter kategori, dan formulir tambah informasi. |
+| `beranda.png` | Beranda menampilkan sapaan, banner hijau, kategori, dan grid pilihan lapak. |
+| `kategori-jual-beli.png` | Tab Lapak saat filter Jual Beli dipilih dan daftar produk terlihat. |
+| `kategori-jasa.png` | Tab Lapak saat filter Jasa Tukang dipilih dan daftar jasa terlihat. |
+| `pesan.png` | Tab Pesan menampilkan daftar lapak yang bisa dihubungi. |
+| `chat-penjual.png` | Percakapan dengan penjual, termasuk pesan sambutan dan kolom pesan. |
+| `tugas.png` | Tab Tugas menampilkan tugas lapak yang belum selesai dan sudah selesai. |
+| `tambah-tugas.png` | Form tambah tugas dengan nama, catatan, dan kategori. |
+| `detail-lapak.png` | Halaman detail salah satu lapak, termasuk foto, harga, dan informasi penjual. |
+| `pasang-lapak.png` | Formulir Buka lapak dengan kategori dan beberapa field terlihat. |
+| `lapak-saya.png` | Halaman Lapak saya yang menampilkan lapak milik pengguna. |
+
+Pastikan screenshot tidak menampilkan data pribadi atau notifikasi perangkat.
 
 ## Pengujian
 
 Jalankan `flutter test` untuk menguji model dan serialisasi JSON, persistensi
-repository, pemuatan serta penambahan informasi lewat ViewModel/service,
-deduplikasi pemuatan checklist, perubahan status, dan alur widget empat tab.
+repository, perubahan status tugas, serta alur widget halaman utama, percakapan,
+dan pembuatan tugas lapak.
 
 **Hasil pemeriksaan terbaru:** `flutter analyze` bersih; `flutter test`
-meluluskan 38 test; `flutter build web` berhasil.
+meluluskan 43 test; `flutter build web` berhasil.
 
 ## Batasan prototipe
 
-Data lapak, checklist, favorit, dan informasi disimpan di perangkat yang sama.
-Informasi yang dibuat tidak terlihat oleh perangkat warga lain. Belum tersedia
-akun, transaksi, notifikasi jarak jauh, sinkronisasi, atau API. Penyimpanan
-lokal dapat diganti atau dilengkapi repository berbasis database/API saat
-backend tersedia.
+Lapak, favorit, dan tugas disimpan pada perangkat yang sama. Pesan hanya
+disimulasikan di layar percakapan dan tidak tersimpan atau terkirim ke penjual.
+Belum tersedia akun, transaksi, notifikasi jarak jauh, sinkronisasi, atau API.
+Penyimpanan lokal dapat diganti atau dilengkapi repository berbasis database/API
+saat backend tersedia.

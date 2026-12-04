@@ -11,10 +11,10 @@ import '../data/repositories/community_task_repository.dart';
 import '../data/repositories/lapak_repository.dart';
 import '../data/services/lapak_warga_service.dart';
 import '../services/lapak_service.dart';
-import '../ui/checklist/checklist_view_model.dart';
 import '../ui/community_info/community_info_view_model.dart';
 import '../ui/home/home_view_model.dart';
 import '../ui/listings/listing_categories_view_model.dart';
+import '../ui/tasks/tasks_view_model.dart';
 import '../viewmodels/favorite_listings_view_model.dart';
 import '../viewmodels/main_navigation_view_model.dart';
 
@@ -117,7 +117,6 @@ class AppDependencies extends StatelessWidget {
           create: (context) {
             final viewModel = HomeViewModel(
               service: context.read<LapakWargaService>(),
-              taskRepository: context.read<CommunityTaskRepository>(),
             );
             unawaited(viewModel.load());
             return viewModel;
@@ -132,9 +131,9 @@ class AppDependencies extends StatelessWidget {
             return viewModel;
           },
         ),
-        ChangeNotifierProvider<ChecklistViewModel>(
+        ChangeNotifierProvider<TasksViewModel>(
           create: (context) {
-            final viewModel = ChecklistViewModel(
+            final viewModel = TasksViewModel(
               service: context.read<LapakWargaService>(),
               repository: context.read<CommunityTaskRepository>(),
             );

@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lapak_warga/app/lapak_warga_app.dart';
 import 'package:lapak_warga/data/favorite_listings_repository.dart';
 import 'package:lapak_warga/data/lapak_seed_data.dart';
-import 'package:lapak_warga/data/repositories/community_info_repository.dart';
 import 'package:lapak_warga/data/repositories/lapak_repository.dart';
 import 'package:lapak_warga/ui/shell/app_shell.dart';
 import 'package:lapak_warga/services/lapak_service.dart';
@@ -35,16 +34,45 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Kategori'));
+    await tester.tap(find.text('Lapak'));
     await tester.pumpAndSettle();
-    expect(find.text('Lapak berdasarkan kategori'), findsOneWidget);
-    await tester.tap(find.text('Info Warga'));
+    expect(find.text('Kategori lapak'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey('listing-category-Jasa Tukang')),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('Informasi Posyandu RW 05'), findsOneWidget);
+    expect(find.text('Bengkel Motor Mas Budi'), findsOneWidget);
 
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(find.byKey(const ValueKey('navigation-home')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('navigation-profile')));
     await tester.pumpAndSettle();
     expect(find.text('Status lapak'), findsOneWidget);
+    expect(find.text('Info warga'), findsNothing);
+  });
+
+  testWidgets('Messages tab opens a local conversation with a seller', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      LapakWargaApp(
+        lapakStore: InMemoryLapakStore(),
+        lapakRepository: InMemoryLapakRepository(),
+        serviceResponseDelay: Duration.zero,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('navigation-messages')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Obrolan hangat dimulai dari sini.'), findsOneWidget);
+    expect(find.byKey(const Key('conversation-search')), findsOneWidget);
+
+    await tester.tap(find.text('Bengkel Motor Mas Budi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Budi Santoso'), findsOneWidget);
+    expect(find.byKey(const Key('chat-message-input')), findsOneWidget);
   });
 
   testWidgets('App wires an injected repository into the screen state', (
@@ -139,7 +167,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Profil'));
+    await tester.tap(find.byKey(const ValueKey('navigation-profile')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lapak saya'));
     await tester.pumpAndSettle();
@@ -170,53 +198,88 @@ void main() {
     expect(find.text('Anda belum memiliki lapak'), findsOneWidget);
   });
 
-  testWidgets('Residents can post and filter community information', (
+  testWidgets('Seller can complete a lapak task', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      LapakWargaApp(
+        lapakStore: InMemoryLapakStore(),
+        lapakRepository: InMemoryLapakRepository(),
+        serviceResponseDelay: Duration.zero,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('navigation-tasks')));
+    await tester.pumpAndSettle();
+    expect(find.text('5 tugas belum selesai'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('task-checkbox-task-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('4 tugas belum selesai'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Konfirmasi pesanan nasi uduk'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Konfirmasi pesanan nasi uduk'), findsOneWidget);
+    expect(find.text('Info warga'), findsNothing);
+  });
+
+  testWidgets('Seller can create and delete a custom lapak task', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
       LapakWargaApp(
         lapakStore: InMemoryLapakStore(),
         lapakRepository: InMemoryLapakRepository(),
-        communityInfoRepository: InMemoryCommunityInfoRepository(),
         serviceResponseDelay: Duration.zero,
       ),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Info warga').last);
+    await tester.tap(find.byKey(const ValueKey('navigation-tasks')));
     await tester.pumpAndSettle();
-    expect(find.text('Info warga'), findsWidgets);
-    expect(find.text('Kerja bakti lingkungan'), findsOneWidget);
-
-    await tester.tap(find.widgetWithText(FloatingActionButton, 'Tambah info'));
+    await tester.tap(find.byKey(const Key('add-task-button')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('submit-community-info')));
-    await tester.pumpAndSettle();
-    expect(find.text('Bagian ini wajib diisi.'), findsNWidgets(2));
 
     await tester.enterText(
-      find.byKey(const Key('community-info-title')),
-      'Jadwal ronda malam',
+      find.byKey(const Key('task-title-input')),
+      'Buat foto menu baru',
     );
     await tester.enterText(
-      find.byKey(const Key('community-info-description')),
-      'Warga berkumpul di pos ronda pukul 20.00.',
+      find.byKey(const Key('task-description-input')),
+      'Foto produk untuk katalog lapak.',
     );
-    await tester.enterText(
-      find.byKey(const Key('community-info-publisher')),
-      'Budi Santoso',
-    );
-    await tester.tap(find.byKey(const Key('submit-community-info')));
+    await tester.tap(find.byKey(const Key('task-category-input')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Produk').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('save-task-button')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Jadwal ronda malam'), findsOneWidget);
-    expect(
-      find.text('Informasi berhasil disimpan di perangkat ini.'),
-      findsOneWidget,
-    );
+    expect(find.text('Buat foto menu baru'), findsOneWidget);
+    expect(find.text('6 tugas belum selesai'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Info RW'));
+    final taskCard = find.ancestor(
+      of: find.text('Buat foto menu baru'),
+      matching: find.byType(Card),
+    );
+    final deleteTaskButton = find.descendant(
+      of: taskCard,
+      matching: find.byTooltip('Hapus tugas Buat foto menu baru'),
+    );
+    await tester.ensureVisible(deleteTaskButton);
     await tester.pumpAndSettle();
-    expect(find.text('Jadwal ronda malam'), findsOneWidget);
+    await tester.tap(deleteTaskButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Hapus'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buat foto menu baru'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('5 tugas belum selesai'),
+      -300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('5 tugas belum selesai'), findsOneWidget);
   });
 }

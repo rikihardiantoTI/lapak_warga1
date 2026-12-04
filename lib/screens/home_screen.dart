@@ -17,12 +17,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   String _selectedCategory = 'Semua';
   String _searchQuery = '';
-  final List<String> _categories = [
-    'Semua',
-    'Jasa Tukang',
-    'Jual Beli',
-    'Info Warga',
-  ];
+  final List<String> _categories = ['Semua', 'Jasa Tukang', 'Jual Beli'];
 
   List<LapakItem> get _filteredLapak {
     return widget.items.where((item) {

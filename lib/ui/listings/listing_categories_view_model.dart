@@ -13,11 +13,14 @@ class ListingCategoriesViewModel extends ChangeNotifier {
   Object? error;
   bool _isDisposed = false;
 
-  static const categories = ['Jual Beli', 'Jasa Tukang', 'Info Warga'];
+  static const categories = ['Semua', 'Jual Beli', 'Jasa Tukang'];
   int get selectedCategory => _selectedCategory;
-  List<LapakItem> get listings => _listings
-      .where((item) => item.kategori == categories[_selectedCategory])
-      .toList();
+  List<LapakItem> get listings {
+    if (_selectedCategory == 0) return _listings;
+    final category = categories[_selectedCategory];
+    return _listings.where((item) => item.kategori == category).toList();
+  }
+
   List<LapakItem> get allListings => _listings;
 
   Future<void> load() async {

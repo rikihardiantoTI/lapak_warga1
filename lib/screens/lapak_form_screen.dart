@@ -40,11 +40,7 @@ class _LapakFormScreenState extends State<LapakFormScreen> {
     _phoneController.text = item.noHp;
     _addressController.text = item.alamat;
     _isOpen = item.isBuka;
-    if (const {
-      'Jual Beli',
-      'Jasa Tukang',
-      'Info Warga',
-    }.contains(item.kategori)) {
+    if (const {'Jual Beli', 'Jasa Tukang'}.contains(item.kategori)) {
       _category = item.kategori;
     } else {
       _category = _customCategory;
@@ -112,10 +108,6 @@ class _LapakFormScreenState extends State<LapakFormScreen> {
                 DropdownMenuItem(
                   value: 'Jasa Tukang',
                   child: Text('Jasa & tukang'),
-                ),
-                DropdownMenuItem(
-                  value: 'Info Warga',
-                  child: Text('Info warga'),
                 ),
                 DropdownMenuItem(
                   value: _customCategory,

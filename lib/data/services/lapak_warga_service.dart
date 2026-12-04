@@ -23,16 +23,34 @@ class LapakWargaService {
     return lapakRepository.getAll();
   }
 
-  Future<List<CommunityTask>> loadActionData() async {
+  Future<List<CommunityTask>> loadTasks() async {
     await Future.delayed(responseDelay);
     await taskRepository.load();
     if (taskRepository.error != null) throw taskRepository.error!;
     return taskRepository.tasks;
   }
 
-  Future<void> setActionCompleted(String id, bool isCompleted) async {
+  Future<void> setTaskCompleted(String id, bool isCompleted) async {
     await Future.delayed(responseDelay);
     await taskRepository.setCompleted(id, isCompleted);
+  }
+
+  Future<CommunityTask> addTask({
+    required String title,
+    required String description,
+    required String category,
+  }) async {
+    await Future.delayed(responseDelay);
+    return taskRepository.addTask(
+      title: title,
+      description: description,
+      category: category,
+    );
+  }
+
+  Future<void> deleteTask(String id) async {
+    await Future.delayed(responseDelay);
+    await taskRepository.deleteTask(id);
   }
 
   Future<List<CommunityInfo>> loadInformationData() async {

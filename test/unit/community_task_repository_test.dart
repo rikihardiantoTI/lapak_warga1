@@ -4,7 +4,7 @@ import 'package:lapak_warga/data/repositories/community_task_repository.dart';
 
 void main() {
   test(
-    'concurrent loads share one seed operation and persist checklist state',
+    'concurrent loads share one seed operation and persist task state',
     () async {
       final store = _MemoryLapakStore();
       final repository = CommunityTaskRepository(store: store);
@@ -23,6 +23,34 @@ void main() {
       await restarted.load();
       expect(restarted.incompleteCount, 4);
       expect(restarted.tasks.first.isCompleted, isTrue);
+    },
+  );
+
+  test(
+    'custom lapak tasks can be created and removed from local storage',
+    () async {
+      final store = _MemoryLapakStore();
+      final repository = CommunityTaskRepository(
+        store: store,
+        initialTasks: const [],
+      );
+      await repository.load();
+
+      final task = await repository.addTask(
+        title: '  Foto produk baru  ',
+        description: 'Perbarui katalog lapak.',
+        category: 'Produk',
+      );
+      expect(task.title, 'Foto produk baru');
+
+      final restarted = CommunityTaskRepository(store: store);
+      await restarted.load();
+      expect(restarted.tasks.single.toJson(), task.toJson());
+
+      await restarted.deleteTask(task.id);
+      final afterDelete = CommunityTaskRepository(store: store);
+      await afterDelete.load();
+      expect(afterDelete.tasks, isEmpty);
     },
   );
 }

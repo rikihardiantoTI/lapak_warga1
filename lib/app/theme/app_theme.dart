@@ -2,30 +2,39 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 abstract final class AppTheme {
-  static const _primary = Color(0xFF0F766E);
-  static const _ink = Color(0xFF172B2A);
+  static const _primary = Color(0xFF012D1D);
+  static const _accent = Color(0xFFA73918);
+  static const _ink = Color(0xFF172B25);
+  static const _surface = Color(0xFFFBF9F5);
 
   static final light = ThemeData(
     useMaterial3: true,
     colorScheme: ColorScheme.fromSeed(
       seedColor: _primary,
+      secondary: _accent,
       brightness: Brightness.light,
+      surface: _surface,
     ),
     textTheme: GoogleFonts.plusJakartaSansTextTheme().apply(
       bodyColor: _ink,
       displayColor: _ink,
     ),
-    scaffoldBackgroundColor: const Color(0xFFF7F9F8),
+    scaffoldBackgroundColor: _surface,
     appBarTheme: const AppBarTheme(
-      backgroundColor: Color(0xFFF7F9F8),
+      backgroundColor: Colors.white,
       foregroundColor: _ink,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       centerTitle: false,
     ),
+    navigationBarTheme: const NavigationBarThemeData(
+      backgroundColor: Colors.white,
+      indicatorColor: Color(0xFFDDE4DE),
+      elevation: 0,
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white,
+      fillColor: _surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),

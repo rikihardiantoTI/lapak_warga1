@@ -104,10 +104,49 @@ class CommunityTaskRepository extends ChangeNotifier {
 
   Future<void> setCompleted(String id, bool isCompleted) async {
     final index = _tasks.indexWhere((task) => task.id == id);
-    if (index == -1) throw StateError('Checklist task "$id" was not found.');
+    if (index == -1) throw StateError('Task "$id" was not found.');
 
     final updated = List<CommunityTask>.of(_tasks);
     updated[index] = updated[index].copyWith(isCompleted: isCompleted);
+    await _persist(updated);
+    _tasks = updated;
+    _error = null;
+    notifyListeners();
+  }
+
+  Future<CommunityTask> addTask({
+    required String title,
+    required String description,
+    required String category,
+  }) async {
+    final normalizedTitle = title.trim();
+    if (normalizedTitle.isEmpty) {
+      throw ArgumentError.value(title, 'title', 'Task title cannot be empty.');
+    }
+
+    final task = CommunityTask(
+      id: 'task-${DateTime.now().microsecondsSinceEpoch}',
+      title: normalizedTitle,
+      description: description.trim(),
+      category: category.trim(),
+    );
+    if (_tasks.any((existing) => existing.id == task.id)) {
+      throw StateError('A task with ID "${task.id}" already exists.');
+    }
+
+    final updated = [..._tasks, task];
+    await _persist(updated);
+    _tasks = updated;
+    _error = null;
+    notifyListeners();
+    return task;
+  }
+
+  Future<void> deleteTask(String id) async {
+    final index = _tasks.indexWhere((task) => task.id == id);
+    if (index == -1) throw StateError('Task "$id" was not found.');
+
+    final updated = List<CommunityTask>.of(_tasks)..removeAt(index);
     await _persist(updated);
     _tasks = updated;
     _error = null;

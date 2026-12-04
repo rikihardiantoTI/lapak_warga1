@@ -80,9 +80,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               size: 15,
                             ),
                             SizedBox(width: 4),
-                            Text(
-                              'Warga RT 02 / RW 05',
-                              style: TextStyle(fontSize: 12),
+                            Expanded(
+                              child: Text(
+                                'Warga RT 02 / RW 05',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 12),
+                              ),
                             ),
                           ],
                         ),

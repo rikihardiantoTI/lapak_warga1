@@ -41,8 +41,10 @@ class ListingCategoriesScreen extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 20, 20, 4),
               child: Text(
-                'Lapak berdasarkan kategori',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                'Kategori lapak',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
               ),
             ),
             Padding(
@@ -52,27 +54,31 @@ class ListingCategoriesScreen extends StatelessWidget {
                 style: TextStyle(color: Colors.blueGrey.shade600),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SegmentedButton<String>(
-                segments: [
-                  for (final category in ListingCategoriesViewModel.categories)
-                    ButtonSegment<String>(
-                      value: category,
-                      label: Text(category),
+            SizedBox(
+              height: 48,
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (
+                    var index = 0;
+                    index < ListingCategoriesViewModel.categories.length;
+                    index++
+                  )
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        key: ValueKey(
+                          'listing-category-${ListingCategoriesViewModel.categories[index]}',
+                        ),
+                        label: Text(
+                          ListingCategoriesViewModel.categories[index],
+                        ),
+                        selected: viewModel.selectedCategory == index,
+                        onSelected: (_) => viewModel.selectCategory(index),
+                      ),
                     ),
                 ],
-                selected: {
-                  ListingCategoriesViewModel.categories[viewModel
-                      .selectedCategory],
-                },
-                onSelectionChanged: (selected) {
-                  viewModel.selectCategory(
-                    ListingCategoriesViewModel.categories.indexOf(
-                      selected.first,
-                    ),
-                  );
-                },
               ),
             ),
             const SizedBox(height: 12),
@@ -80,8 +86,10 @@ class ListingCategoriesScreen extends StatelessWidget {
               child: viewModel.listings.isEmpty
                   ? Center(
                       child: Text(
-                        'Belum ada lapak kategori '
-                        '${ListingCategoriesViewModel.categories[viewModel.selectedCategory]}.',
+                        viewModel.selectedCategory == 0
+                            ? 'Belum ada lapak untuk ditampilkan.'
+                            : 'Belum ada lapak kategori '
+                                  '${ListingCategoriesViewModel.categories[viewModel.selectedCategory]}.',
                       ),
                     )
                   : ListView.builder(

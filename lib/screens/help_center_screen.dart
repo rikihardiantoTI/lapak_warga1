@@ -11,7 +11,7 @@ class HelpCenterScreen extends StatelessWidget {
     ),
     (
       'Bagaimana cara membuat lapak?',
-      'Buka tab Profil, pilih Buka lapak baru, lengkapi informasi, lalu '
+      'Buka ikon Profil, pilih Buka lapak baru, lengkapi informasi, lalu '
           'terbitkan. Data disimpan pada perangkat ini.',
     ),
     (

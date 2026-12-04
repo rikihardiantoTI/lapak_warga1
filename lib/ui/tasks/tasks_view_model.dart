@@ -4,8 +4,8 @@ import '../../data/repositories/community_task_repository.dart';
 import '../../data/services/lapak_warga_service.dart';
 import '../../domain/models/community_task.dart';
 
-class ChecklistViewModel extends ChangeNotifier {
-  ChecklistViewModel({required this.service, required this.repository}) {
+class TasksViewModel extends ChangeNotifier {
+  TasksViewModel({required this.service, required this.repository}) {
     repository.addListener(_handleRepositoryChanges);
   }
 
@@ -27,7 +27,7 @@ class ChecklistViewModel extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      await service.loadActionData();
+      await service.loadTasks();
       if (!_isDisposed) error = repository.error;
     } on Exception catch (exception) {
       if (!_isDisposed) error = exception;
@@ -43,9 +43,45 @@ class ChecklistViewModel extends ChangeNotifier {
     if (_isDisposed) return;
     error = null;
     try {
-      await service.setActionCompleted(task.id, completed);
+      await service.setTaskCompleted(task.id, completed);
     } on Exception catch (exception) {
       if (!_isDisposed) error = exception;
+    } finally {
+      if (!_isDisposed) notifyListeners();
+    }
+  }
+
+  Future<bool> addTask({
+    required String title,
+    required String description,
+    required String category,
+  }) async {
+    if (_isDisposed) return false;
+    error = null;
+    try {
+      await service.addTask(
+        title: title,
+        description: description,
+        category: category,
+      );
+      return true;
+    } on Exception catch (exception) {
+      if (!_isDisposed) error = exception;
+      return false;
+    } finally {
+      if (!_isDisposed) notifyListeners();
+    }
+  }
+
+  Future<bool> deleteTask(CommunityTask task) async {
+    if (_isDisposed) return false;
+    error = null;
+    try {
+      await service.deleteTask(task.id);
+      return true;
+    } on Exception catch (exception) {
+      if (!_isDisposed) error = exception;
+      return false;
     } finally {
       if (!_isDisposed) notifyListeners();
     }

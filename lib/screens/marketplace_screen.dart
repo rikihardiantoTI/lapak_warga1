@@ -244,7 +244,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
             ),
             const SizedBox(height: 22),
             Text(
-              'Belanja dekat, kenal tetangga.',
+              'Belanja dekat, dukung usaha lokal.',
               style: textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w800,
                 height: 1.12,

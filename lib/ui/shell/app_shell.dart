@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../data/repositories/community_task_repository.dart';
 import '../../domain/models/lapak_item.dart';
 import '../../screens/about_app_screen.dart';
+import '../../screens/chat_list_screen.dart';
 import '../../screens/community_guidelines_screen.dart';
 import '../../screens/detail_lapak_screen.dart';
 import '../../screens/edit_listing_screen.dart';
@@ -15,12 +16,11 @@ import '../../screens/notifications_screen.dart';
 import '../../screens/profile_screen.dart';
 import '../../screens/search_listings_screen.dart';
 import '../../viewmodels/main_navigation_view_model.dart';
-import '../checklist/checklist_screen.dart';
-import '../community_info/community_info_screen.dart';
 import '../home/home_screen.dart';
 import '../home/home_view_model.dart';
 import '../listings/listing_categories_screen.dart';
 import '../listings/listing_categories_view_model.dart';
+import '../tasks/tasks_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -152,25 +152,6 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  void _openProfile() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('Profil')),
-          body: ProfileScreen(
-            onCreateListing: _openNewListing,
-            onOpenMyListings: _openMyListings,
-            onOpenFavorites: _openFavorites,
-            onOpenHelp: () => _openPage(const HelpCenterScreen()),
-            onOpenGuidelines: () =>
-                _openPage(const CommunityGuidelinesScreen()),
-            onOpenAbout: () => _openPage(const AboutAppScreen()),
-          ),
-        ),
-      ),
-    );
-  }
-
   void _openPage(Widget page) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
@@ -180,72 +161,105 @@ class _AppShellState extends State<AppShell> {
     final pages = [
       HomeScreen(
         onOpenCategories: () => setState(() => _selectedIndex = 1),
-        onOpenChecklist: () => setState(() => _selectedIndex = 2),
-        onOpenInformation: () => setState(() => _selectedIndex = 3),
         onOpenDetail: _openDetail,
         onOpenSearch: _openSearch,
         onOpenFavorites: _openFavorites,
         onOpenNotifications: _openNotifications,
         onCreateListing: _openNewListing,
-        onOpenMyListings: _openMyListings,
       ),
       ListingCategoriesScreen(onOpenDetail: _openDetail),
-      const ChecklistScreen(),
-      const CommunityInfoScreen(),
+      Consumer<HomeViewModel>(
+        builder: (context, homeViewModel, _) => ChatListScreen(
+          items: homeViewModel.listings,
+          onOpenLapak: _openDetail,
+        ),
+      ),
+      const TasksScreen(),
+      ProfileScreen(
+        onCreateListing: _openNewListing,
+        onOpenMyListings: _openMyListings,
+        onOpenFavorites: _openFavorites,
+        onOpenHelp: () => _openPage(const HelpCenterScreen()),
+        onOpenGuidelines: () => _openPage(const CommunityGuidelinesScreen()),
+        onOpenAbout: () => _openPage(const AboutAppScreen()),
+      ),
     ];
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: IndexedStack(index: _selectedIndex, children: pages),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 448),
+            child: SizedBox.expand(
+              child: IndexedStack(index: _selectedIndex, children: pages),
+            ),
+          ),
+        ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) =>
-            setState(() => _selectedIndex = index),
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Beranda',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.storefront_outlined),
-            selectedIcon: Icon(Icons.storefront_rounded),
-            label: 'Kategori',
-          ),
-          NavigationDestination(
-            icon: Consumer<CommunityTaskRepository>(
-              builder: (context, repository, _) => Badge(
-                isLabelVisible: repository.incompleteCount > 0,
-                label: Text('${repository.incompleteCount}'),
-                child: const Icon(Icons.checklist_outlined),
+      bottomNavigationBar: ColoredBox(
+        color: Colors.white,
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 80,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 448),
+                child: NavigationBar(
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: (index) =>
+                      setState(() => _selectedIndex = index),
+                  destinations: [
+                    const NavigationDestination(
+                      key: ValueKey('navigation-home'),
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home_rounded),
+                      label: 'Beranda',
+                    ),
+                    const NavigationDestination(
+                      key: ValueKey('navigation-listings'),
+                      icon: Icon(Icons.storefront_outlined),
+                      selectedIcon: Icon(Icons.storefront_rounded),
+                      label: 'Lapak',
+                    ),
+                    const NavigationDestination(
+                      key: ValueKey('navigation-messages'),
+                      icon: Icon(Icons.chat_bubble_outline_rounded),
+                      selectedIcon: Icon(Icons.chat_bubble_rounded),
+                      label: 'Pesan',
+                    ),
+                    NavigationDestination(
+                      key: const ValueKey('navigation-tasks'),
+                      icon: Consumer<CommunityTaskRepository>(
+                        builder: (context, repository, _) => Badge(
+                          isLabelVisible: repository.incompleteCount > 0,
+                          label: Text('${repository.incompleteCount}'),
+                          child: const Icon(Icons.checklist_outlined),
+                        ),
+                      ),
+                      selectedIcon: Consumer<CommunityTaskRepository>(
+                        builder: (context, repository, _) => Badge(
+                          isLabelVisible: repository.incompleteCount > 0,
+                          label: Text('${repository.incompleteCount}'),
+                          child: const Icon(Icons.checklist_rounded),
+                        ),
+                      ),
+                      label: 'Tugas',
+                    ),
+                    const NavigationDestination(
+                      key: ValueKey('navigation-profile'),
+                      icon: Icon(Icons.person_outline_rounded),
+                      selectedIcon: Icon(Icons.person_rounded),
+                      label: 'Profil',
+                    ),
+                  ],
+                ),
               ),
             ),
-            selectedIcon: Consumer<CommunityTaskRepository>(
-              builder: (context, repository, _) => Badge(
-                isLabelVisible: repository.incompleteCount > 0,
-                label: Text('${repository.incompleteCount}'),
-                child: const Icon(Icons.checklist_rounded),
-              ),
-            ),
-            label: 'Checklist',
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.campaign_outlined),
-            selectedIcon: Icon(Icons.campaign_rounded),
-            label: 'Info warga',
-          ),
-        ],
+        ),
       ),
-      floatingActionButton: _selectedIndex == 2
-          ? null
-          : FloatingActionButton(
-              heroTag: 'app-shell-profile-button',
-              tooltip: 'Profil',
-              onPressed: _openProfile,
-              child: const Icon(Icons.person_outline_rounded),
-            ),
     );
   }
 }

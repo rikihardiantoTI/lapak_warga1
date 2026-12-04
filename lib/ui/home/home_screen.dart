@@ -1,41 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../domain/models/community_task.dart';
 import '../../domain/models/lapak_item.dart';
-import '../../widgets/lapak_card.dart';
 import 'home_view_model.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.onOpenCategories,
-    required this.onOpenChecklist,
-    required this.onOpenInformation,
     required this.onOpenDetail,
     required this.onOpenSearch,
     required this.onOpenFavorites,
     required this.onOpenNotifications,
     required this.onCreateListing,
-    required this.onOpenMyListings,
   });
 
   final VoidCallback onOpenCategories;
-  final VoidCallback onOpenChecklist;
-  final VoidCallback onOpenInformation;
   final ValueChanged<LapakItem> onOpenDetail;
   final VoidCallback onOpenSearch;
   final VoidCallback onOpenFavorites;
   final VoidCallback onOpenNotifications;
   final VoidCallback onCreateListing;
-  final VoidCallback onOpenMyListings;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  static const _allCategory = 'Semua';
+  String _selectedCategory = _allCategory;
 
   @override
   Widget build(BuildContext context) {
+    final viewModel = context.read<HomeViewModel>();
     return ListenableBuilder(
-      listenable: context.read<HomeViewModel>(),
+      listenable: viewModel,
       builder: (context, _) {
-        final viewModel = context.read<HomeViewModel>();
         if (viewModel.isLoading) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -46,149 +46,321 @@ class HomeScreen extends StatelessWidget {
           );
         }
 
-        return CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(child: _header(context)),
-            SliverToBoxAdapter(
-              child: _sectionHeader(
-                title: 'Lapak warga di sekitar',
-                action: 'Lihat kategori',
-                onAction: onOpenCategories,
-              ),
-            ),
-            if (viewModel.listings.isEmpty)
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text('Belum ada lapak untuk ditampilkan.'),
+        final listings = viewModel.listings;
+        final visibleListings = _selectedCategory == _allCategory
+            ? listings
+            : listings
+                  .where((item) => item.kategori == _selectedCategory)
+                  .toList();
+
+        return ColoredBox(
+          color: const Color(0xFFFBF9F5),
+          child: CustomScrollView(
+            slivers: [
+              _buildHeader(context),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+                sliver: SliverMainAxisGroup(
+                  slivers: [
+                    SliverToBoxAdapter(child: _greeting(context)),
+                    const SliverToBoxAdapter(child: SizedBox(height: 20)),
+                    SliverToBoxAdapter(child: _promoCard()),
+                    const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                    SliverToBoxAdapter(
+                      child: _sectionHeader(
+                        title: 'Pilih kebutuhanmu',
+                        action: TextButton(
+                          onPressed: widget.onOpenCategories,
+                          child: const Text('Lihat semua'),
+                        ),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 10)),
+                    SliverToBoxAdapter(child: _categoryCards(listings)),
+                    const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                    SliverToBoxAdapter(
+                      child: _sectionHeader(
+                        title: 'Pilihan tetangga',
+                        action: TextButton(
+                          onPressed: widget.onOpenCategories,
+                          child: const Text('Lihat semua'),
+                        ),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 10)),
+                    if (visibleListings.isEmpty)
+                      const SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 24),
+                          child: Text(
+                            'Belum ada lapak di kategori ini.',
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      )
+                    else
+                      SliverGrid(
+                        delegate: SliverChildBuilderDelegate((context, index) {
+                          final item = visibleListings[index];
+                          return _HomeListingCard(
+                            item: item,
+                            onTap: () => widget.onOpenDetail(item),
+                          );
+                        }, childCount: visibleListings.length),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 12,
+                              childAspectRatio: 0.7,
+                            ),
+                      ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 28)),
+                  ],
                 ),
-              )
-            else
-              SliverList.builder(
-                itemCount: viewModel.listings.take(3).length,
-                itemBuilder: (context, index) {
-                  final item = viewModel.listings[index];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: LapakCard(
-                      item: item,
-                      onTap: () => onOpenDetail(item),
-                    ),
-                  );
-                },
               ),
-            SliverToBoxAdapter(
-              child: _sectionHeader(
-                title: 'Checklist hari ini',
-                action: 'Lihat semua',
-                onAction: onOpenChecklist,
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Consumer<HomeViewModel>(
-                builder: (context, homeViewModel, _) {
-                  final tasks = homeViewModel.incompleteTasks.take(3).toList();
-                  if (tasks.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.fromLTRB(20, 0, 20, 24),
-                      child: Text('Semua checklist sudah selesai.'),
-                    );
-                  }
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                    child: _TaskPreviewList(
-                      tasks: tasks,
-                      onChanged: homeViewModel.setTaskCompleted,
-                    ),
-                  );
-                },
-              ),
-            ),
-            SliverToBoxAdapter(child: _communityInfoCard(context)),
-            const SliverToBoxAdapter(child: SizedBox(height: 28)),
-          ],
+            ],
+          ),
         );
       },
     );
   }
 
-  Widget _header(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+  SliverAppBar _buildHeader(BuildContext context) {
+    return SliverAppBar(
+      pinned: true,
+      toolbarHeight: 68,
+      automaticallyImplyLeading: false,
+      titleSpacing: 0,
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      title: Padding(
+        padding: const EdgeInsets.only(left: 16),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: const Color(0xFF012D1D),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.storefront_rounded,
+                color: Colors.white,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 11),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Lapak Warga',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
+                  SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.location_on_rounded,
+                        size: 14,
+                        color: Color(0xFFA73918),
+                      ),
+                      SizedBox(width: 3),
+                      Flexible(
+                        child: Text(
+                          'RW 05 · Sekitar Anda',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Color(0xFF414844),
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 15,
+                        color: Color(0xFF414844),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        _HeaderAction(
+          tooltip: 'Lapak tersimpan',
+          icon: Icons.favorite_border_rounded,
+          onPressed: widget.onOpenFavorites,
+        ),
+        _HeaderAction(
+          tooltip: 'Notifikasi',
+          icon: Icons.notifications_none_rounded,
+          onPressed: widget.onOpenNotifications,
+        ),
+        const SizedBox(width: 8),
+      ],
+      bottom: const PreferredSize(
+        preferredSize: Size.fromHeight(1),
+        child: Divider(height: 1, color: Color(0xFFE6E2DC)),
+      ),
+    );
+  }
+
+  Widget _greeting(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Belanja dekat, kenal tetangga.',
+          style: TextStyle(
+            fontSize: 28,
+            height: 1.18,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
+        ),
+        const SizedBox(height: 7),
+        Text(
+          'Temukan kebutuhan harian dan jasa terpercaya dari warga sekitar.',
+          style: TextStyle(
+            color: Colors.blueGrey.shade700,
+            fontSize: 14,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Tooltip(
+          message: 'Cari lapak',
+          child: Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(28),
+            child: InkWell(
+              key: const Key('home-search'),
+              borderRadius: BorderRadius.circular(28),
+              onTap: widget.onOpenSearch,
+              child: Container(
+                height: 50,
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                decoration: BoxDecoration(
+                  border: Border.all(color: const Color(0xFFC1C8C2)),
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x0C1B1C1A),
+                      blurRadius: 8,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
                   children: [
-                    Text(
-                      'Lapak Warga',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
+                    const Icon(
+                      Icons.search_rounded,
+                      color: Color(0xFF012D1D),
+                      size: 21,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Cari lapak, makanan, atau jasa...',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.blueGrey.shade600,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
-                    Text('Belanja dekat, kenal tetangga.'),
+                    Container(
+                      width: 32,
+                      height: 32,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFF5F3EF),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.tune_rounded,
+                        color: Color(0xFF012D1D),
+                        size: 17,
+                      ),
+                    ),
                   ],
                 ),
               ),
-              IconButton(
-                tooltip: 'Cari lapak',
-                onPressed: onOpenSearch,
-                icon: const Icon(Icons.search_rounded),
-              ),
-              IconButton(
-                tooltip: 'Lapak tersimpan',
-                onPressed: onOpenFavorites,
-                icon: const Icon(Icons.favorite_border_rounded),
-              ),
-              IconButton(
-                tooltip: 'Notifikasi',
-                onPressed: onOpenNotifications,
-                icon: const Icon(Icons.notifications_none_rounded),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE8F4F0),
-              borderRadius: BorderRadius.circular(18),
             ),
-            child: Row(
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _promoCard() {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1B4332),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Punya usaha di lingkungan?',
-                        style: TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                      SizedBox(height: 4),
-                      Text('Kenalkan produk atau jasamu ke tetangga.'),
-                    ],
+                const Text(
+                  'Dari warga, untuk warga.',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                IconButton.filled(
-                  tooltip: 'Buka lapak',
-                  onPressed: onCreateListing,
-                  icon: const Icon(Icons.add_business_outlined),
+                const SizedBox(height: 5),
+                const Text(
+                  'Dukung usaha lokal di sekitar RW 05.',
+                  style: TextStyle(
+                    color: Color(0xFFE5EEE8),
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 13),
+                FilledButton(
+                  onPressed: widget.onOpenCategories,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: const Color(0xFF012D1D),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 9,
+                    ),
+                  ),
+                  child: const Text('Jelajahi lapak'),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: onOpenMyListings,
-              icon: const Icon(Icons.storefront_outlined),
-              label: const Text('Lapak saya'),
+          const SizedBox(width: 12),
+          Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              color: const Color(0xFFA73918),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Icons.volunteer_activism_rounded,
+              color: Colors.white,
+              size: 27,
             ),
           ),
         ],
@@ -196,79 +368,344 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _sectionHeader({
-    required String title,
-    required String action,
-    required VoidCallback onAction,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
-      child: Row(
-        children: [
+  Widget _sectionHeader({required String title, required Widget action}) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+        ),
+        action,
+      ],
+    );
+  }
+
+  Widget _categoryCards(List<LapakItem> listings) {
+    final categories = [
+      _HomeCategory(
+        title: 'Semua lapak',
+        category: _allCategory,
+        count: listings.length,
+        icon: Icons.storefront_rounded,
+        color: const Color(0xFF012D1D),
+      ),
+      _HomeCategory(
+        title: 'Kuliner & stok',
+        category: 'Jual Beli',
+        count: listings.where((item) => item.kategori == 'Jual Beli').length,
+        icon: Icons.restaurant_rounded,
+        color: const Color(0xFFA73918),
+      ),
+      _HomeCategory(
+        title: 'Jasa & servis',
+        category: 'Jasa Tukang',
+        count: listings.where((item) => item.kategori == 'Jasa Tukang').length,
+        icon: Icons.handyman_rounded,
+        color: const Color(0xFF1B4332),
+      ),
+    ];
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var index = 0; index < categories.length; index++) ...[
+          if (index > 0) const SizedBox(width: 9),
           Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+            child: _CategoryCard(
+              category: categories[index],
+              selected: _selectedCategory == categories[index].category,
+              onTap: () => setState(
+                () => _selectedCategory = categories[index].category,
+              ),
             ),
           ),
-          TextButton(onPressed: onAction, child: Text(action)),
         ],
-      ),
+      ],
     );
   }
+}
 
-  Widget _communityInfoCard(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-      child: Card(
-        color: const Color(0xFF0F766E),
-        child: ListTile(
-          leading: const Icon(
-            Icons.campaign_outlined,
-            color: Colors.white,
-            size: 28,
+class _HomeCategory {
+  const _HomeCategory({
+    required this.title,
+    required this.category,
+    required this.count,
+    required this.icon,
+    required this.color,
+  });
+
+  final String title;
+  final String category;
+  final int count;
+  final IconData icon;
+  final Color color;
+}
+
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({
+    required this.category,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _HomeCategory category;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final borderColor = selected
+        ? const Color(0xFF012D1D)
+        : const Color(0xFFC1C8C2);
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        key: ValueKey('home-category-${category.category}'),
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 11),
+          decoration: BoxDecoration(
+            border: Border.all(color: borderColor, width: selected ? 2 : 1),
+            borderRadius: BorderRadius.circular(16),
           ),
-          title: const Text(
-            'Info warga',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+          child: Column(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: category.color,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(category.icon, color: Colors.white, size: 23),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                category.title,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 10,
+                  height: 1.2,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                '${category.count} lapak',
+                maxLines: 1,
+                style: TextStyle(color: Colors.blueGrey.shade600, fontSize: 9),
+              ),
+            ],
           ),
-          subtitle: const Text(
-            'Lihat kabar lingkungan dan layanan warga.',
-            style: TextStyle(color: Colors.white70),
-          ),
-          trailing: const Icon(Icons.chevron_right, color: Colors.white),
-          onTap: onOpenInformation,
         ),
       ),
     );
   }
 }
 
-class _TaskPreviewList extends StatelessWidget {
-  const _TaskPreviewList({required this.tasks, required this.onChanged});
+class _HomeListingCard extends StatelessWidget {
+  const _HomeListingCard({required this.item, required this.onTap});
 
-  final List<CommunityTask> tasks;
-  final Future<void> Function(CommunityTask, bool) onChanged;
+  final LapakItem item;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Card(
-      child: Column(
-        children: [
-          for (var index = 0; index < tasks.length; index++) ...[
-            CheckboxListTile(
-              value: tasks[index].isCompleted,
-              title: Text(tasks[index].title),
-              subtitle: Text(tasks[index].description),
-              controlAffinity: ListTileControlAffinity.leading,
-              onChanged: (value) {
-                if (value != null) onChanged(tasks[index], value);
-              },
-            ),
-            if (index != tasks.length - 1) const Divider(height: 1),
-          ],
-        ],
+      clipBehavior: Clip.antiAlias,
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+        side: const BorderSide(color: Color(0xFFC1C8C2)),
       ),
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 5,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  item.fotoUrls.isEmpty
+                      ? _imageFallback(colors)
+                      : Image.network(
+                          item.fotoUrls.first,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => _imageFallback(colors),
+                        ),
+                  Positioned(
+                    top: 8,
+                    left: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: item.isBuka
+                                  ? const Color(0xFF1B7A4A)
+                                  : Colors.blueGrey,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            item.isBuka ? 'Buka' : 'Tutup',
+                            style: TextStyle(
+                              color: item.isBuka
+                                  ? const Color(0xFF1B7A4A)
+                                  : Colors.blueGrey.shade700,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              flex: 4,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            item.kategori,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: colors.primary,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.star_rounded,
+                          size: 14,
+                          color: Color(0xFFB45309),
+                        ),
+                        const SizedBox(width: 2),
+                        Text(
+                          item.rating.toStringAsFixed(1),
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      item.judul,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        height: 1.2,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Spacer(),
+                    const Divider(height: 12),
+                    Text(
+                      item.estimasiHarga,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: colors.primary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.near_me_rounded,
+                          size: 12,
+                          color: Colors.blueGrey.shade500,
+                        ),
+                        const SizedBox(width: 3),
+                        Expanded(
+                          child: Text(
+                            item.jarak,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.blueGrey.shade600,
+                              fontSize: 9,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _imageFallback(ColorScheme colors) {
+    return ColoredBox(
+      color: const Color(0xFFEAE8E4),
+      child: Center(
+        child: Icon(Icons.storefront_rounded, color: colors.primary, size: 34),
+      ),
+    );
+  }
+}
+
+class _HeaderAction extends StatelessWidget {
+  const _HeaderAction({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: tooltip,
+      visualDensity: VisualDensity.compact,
+      onPressed: onPressed,
+      icon: Icon(icon),
     );
   }
 }
