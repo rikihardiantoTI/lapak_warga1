@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../models/lapak_model.dart';
 import 'chat_screen.dart';
 
@@ -22,28 +23,31 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
   Future<void> _openExternalLink(Uri uri, String failureMessage) async {
     final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!opened && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(failureMessage)));
     }
   }
 
   Future<void> _openMaps() => _openExternalLink(
-        Uri.https('www.google.com', '/maps/search/', {
-          'api': '1',
-          'query': '${item.latitude},${item.longitude}',
-        }),
-        'Tidak dapat membuka aplikasi peta.',
-      );
+    Uri.https('www.google.com', '/maps/search/', {
+      'api': '1',
+      'query': '${item.latitude},${item.longitude}',
+    }),
+    'Tidak dapat membuka aplikasi peta.',
+  );
 
   Future<void> _callOwner() async {
     final phone = item.noHp.replaceAll(RegExp(r'[^0-9+]'), '');
-    await _openExternalLink(Uri(scheme: 'tel', path: phone), 'Tidak dapat membuka aplikasi telepon.');
+    await _openExternalLink(
+      Uri(scheme: 'tel', path: phone),
+      'Tidak dapat membuka aplikasi telepon.',
+    );
   }
 
   void _copyPhone() {
     Clipboard.setData(ClipboardData(text: item.noHp));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Nomor telepon disalin.')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Nomor telepon disalin.')));
   }
 
   @override
@@ -60,17 +64,25 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
               onPressed: () => Navigator.of(context).maybePop(),
               icon: const CircleAvatar(
                 backgroundColor: Color(0xB3000000),
-                child: Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+                child: Icon(
+                  Icons.arrow_back_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
               ),
             ),
             actions: [
               IconButton(
-                tooltip: _isFavorite ? 'Hapus dari favorit' : 'Simpan ke favorit',
+                tooltip: _isFavorite
+                    ? 'Hapus dari favorit'
+                    : 'Simpan ke favorit',
                 onPressed: () => setState(() => _isFavorite = !_isFavorite),
                 icon: CircleAvatar(
                   backgroundColor: const Color(0xB3000000),
                   child: Icon(
-                    _isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                    _isFavorite
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
                     color: _isFavorite ? const Color(0xFFFF8B80) : Colors.white,
                     size: 20,
                   ),
@@ -78,9 +90,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
               ),
               const SizedBox(width: 8),
             ],
-            flexibleSpace: FlexibleSpaceBar(
-              background: _heroImage(),
-            ),
+            flexibleSpace: FlexibleSpaceBar(background: _heroImage()),
           ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(18, 8, 18, 22),
@@ -94,20 +104,32 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                     children: [
                       Row(
                         children: [
-                          _label(item.kategori, colors.primary, const Color(0xFFE8F4F0)),
+                          _label(
+                            item.kategori,
+                            colors.primary,
+                            const Color(0xFFE8F4F0),
+                          ),
                           const Spacer(),
-                          Icon(LucideIcons.mapPin, size: 14, color: Colors.blueGrey.shade500),
+                          Icon(
+                            LucideIcons.mapPin,
+                            size: 14,
+                            color: Colors.blueGrey.shade500,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             item.jarak,
-                            style: TextStyle(color: Colors.blueGrey.shade600, fontSize: 12),
+                            style: TextStyle(
+                              color: Colors.blueGrey.shade600,
+                              fontSize: 12,
+                            ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 10),
                       Text(
                         item.judul,
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(
                               fontWeight: FontWeight.w800,
                               height: 1.2,
                             ),
@@ -115,31 +137,80 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                       const SizedBox(height: 9),
                       Row(
                         children: [
-                          const Icon(Icons.star_rounded, color: Color(0xFFE8A323), size: 18),
+                          const Icon(
+                            Icons.star_rounded,
+                            color: Color(0xFFE8A323),
+                            size: 18,
+                          ),
                           const SizedBox(width: 3),
-                          Text(item.rating.toStringAsFixed(1), style: const TextStyle(fontWeight: FontWeight.w700)),
+                          Text(
+                            item.rating.toStringAsFixed(1),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
                           const SizedBox(width: 5),
                           Text(
                             '(${item.jumlahUlasan} ulasan warga)',
-                            style: TextStyle(color: Colors.blueGrey.shade600, fontSize: 12),
+                            style: TextStyle(
+                              color: Colors.blueGrey.shade600,
+                              fontSize: 12,
+                            ),
                           ),
                           const SizedBox(width: 8),
                           _label(
                             item.isBuka ? 'Buka' : 'Tutup',
-                            item.isBuka ? const Color(0xFF17815F) : Colors.blueGrey.shade600,
-                            item.isBuka ? const Color(0xFFE9F6F0) : const Color(0xFFF0F2F1),
+                            item.isBuka
+                                ? const Color(0xFF17815F)
+                                : Colors.blueGrey.shade600,
+                            item.isBuka
+                                ? const Color(0xFFE9F6F0)
+                                : const Color(0xFFF0F2F1),
                           ),
                         ],
                       ),
                       const Divider(height: 26),
-                      Text(
-                        item.estimasiHarga,
-                        style: TextStyle(
-                          color: colors.primary,
-                          fontSize: 21,
-                          fontWeight: FontWeight.w800,
+                      if (item.daftarHarga.isEmpty)
+                        Text(
+                          item.estimasiHarga,
+                          style: TextStyle(
+                            color: colors.primary,
+                            fontSize: 21,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        )
+                      else ...[
+                        const Text(
+                          'Daftar harga',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 8),
+                        for (final priceItem in item.daftarHarga)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    priceItem.nama,
+                                    style: TextStyle(
+                                      color: Colors.blueGrey.shade700,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Text(
+                                  priceItem.harga,
+                                  style: TextStyle(
+                                    color: colors.primary,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
                     ],
                   ),
                 ),
@@ -150,15 +221,23 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Pemilik lapak', style: TextStyle(fontWeight: FontWeight.w700)),
+                      const Text(
+                        'Pemilik lapak',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
                       const SizedBox(height: 12),
                       Row(
                         children: [
                           CircleAvatar(
                             backgroundColor: const Color(0xFFE8F4F0),
                             child: Text(
-                              item.pemilik.isEmpty ? '?' : item.pemilik[0].toUpperCase(),
-                              style: TextStyle(color: colors.primary, fontWeight: FontWeight.w700),
+                              item.pemilik.isEmpty
+                                  ? '?'
+                                  : item.pemilik[0].toUpperCase(),
+                              style: TextStyle(
+                                color: colors.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -172,19 +251,28 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                                       child: Text(
                                         item.pemilik,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(fontWeight: FontWeight.w700),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
                                     ),
                                     if (item.terverifikasi) ...[
                                       const SizedBox(width: 4),
-                                      Icon(Icons.verified_rounded, size: 16, color: colors.primary),
+                                      Icon(
+                                        Icons.verified_rounded,
+                                        size: 16,
+                                        color: colors.primary,
+                                      ),
                                     ],
                                   ],
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
                                   item.noHp,
-                                  style: TextStyle(color: Colors.blueGrey.shade600, fontSize: 12),
+                                  style: TextStyle(
+                                    color: Colors.blueGrey.shade600,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ],
                             ),
@@ -206,17 +294,26 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Lokasi lapak', style: TextStyle(fontWeight: FontWeight.w700)),
+                      const Text(
+                        'Lokasi lapak',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
                       const SizedBox(height: 12),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.location_on_outlined, color: Color(0xFFDA665D)),
+                          const Icon(
+                            Icons.location_on_outlined,
+                            color: Color(0xFFDA665D),
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               item.alamat,
-                              style: TextStyle(color: Colors.blueGrey.shade700, height: 1.4),
+                              style: TextStyle(
+                                color: Colors.blueGrey.shade700,
+                                height: 1.4,
+                              ),
                             ),
                           ),
                         ],
@@ -229,8 +326,12 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(46),
                           foregroundColor: colors.primary,
-                          side: BorderSide(color: colors.primary.withValues(alpha: 0.35)),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                          side: BorderSide(
+                            color: colors.primary.withValues(alpha: 0.35),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(13),
+                          ),
                         ),
                       ),
                     ],
@@ -243,11 +344,17 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Tentang lapak', style: TextStyle(fontWeight: FontWeight.w700)),
+                      const Text(
+                        'Tentang lapak',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         item.deskripsi,
-                        style: TextStyle(color: Colors.blueGrey.shade700, height: 1.55),
+                        style: TextStyle(
+                          color: Colors.blueGrey.shade700,
+                          height: 1.55,
+                        ),
                       ),
                     ],
                   ),
@@ -275,7 +382,9 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                     padding: EdgeInsets.zero,
                     foregroundColor: colors.primary,
                     side: const BorderSide(color: Color(0xFFDCE7E4)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                   child: const Icon(Icons.call_outlined),
                 ),
@@ -284,13 +393,17 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
               Expanded(
                 child: FilledButton.icon(
                   onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => ChatScreen(lapak: item)),
+                    MaterialPageRoute<void>(
+                      builder: (_) => ChatScreen(lapak: item),
+                    ),
                   ),
                   icon: const Icon(Icons.chat_bubble_outline_rounded, size: 19),
                   label: const Text('Chat penjual'),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(50),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                 ),
               ),
@@ -314,17 +427,28 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
     return Container(
       color: const Color(0xFFE8F4F0),
       alignment: Alignment.center,
-      child: const Icon(Icons.storefront_rounded, color: Color(0xFF0F766E), size: 54),
+      child: const Icon(
+        Icons.storefront_rounded,
+        color: Color(0xFF0F766E),
+        size: 54,
+      ),
     );
   }
 
   Widget _label(String text, Color foreground, Color background) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: Text(
         text,
-        style: TextStyle(color: foreground, fontSize: 11, fontWeight: FontWeight.w700),
+        style: TextStyle(
+          color: foreground,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

@@ -30,7 +30,20 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
   late String _selectedCategory;
   String _query = '';
 
-  static const _categories = ['Semua', 'Jual Beli', 'Jasa Tukang'];
+  List<String> get _categories => [
+    'Semua',
+    'Jual Beli',
+    'Jasa Tukang',
+    ...widget.items
+        .map((item) => item.kategori)
+        .where(
+          (category) =>
+              category != 'Semua' &&
+              category != 'Jual Beli' &&
+              category != 'Jasa Tukang',
+        )
+        .toSet(),
+  ];
 
   static const _quickActions = [
     _QuickAction(

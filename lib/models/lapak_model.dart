@@ -5,6 +5,7 @@ class LapakItem {
   final String kategori; // 'Jasa Tukang', 'Jual Beli', 'Info Warga'
   final String deskripsi;
   final String estimasiHarga;
+  final List<LapakPriceItem> daftarHarga;
   final String noHp;
   final String alamat;
   final double latitude;
@@ -23,6 +24,7 @@ class LapakItem {
     required this.kategori,
     required this.deskripsi,
     required this.estimasiHarga,
+    this.daftarHarga = const [],
     required this.noHp,
     required this.alamat,
     required this.latitude,
@@ -34,6 +36,13 @@ class LapakItem {
     this.jumlahUlasan = 24,
     this.terverifikasi = true,
   });
+}
+
+class LapakPriceItem {
+  final String nama;
+  final String harga;
+
+  const LapakPriceItem({required this.nama, required this.harga});
 }
 
 // Data Dummy Awal untuk Testing UI
