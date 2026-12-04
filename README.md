@@ -40,6 +40,8 @@ lib/
   data/
     lapak_repository.dart  Kontrak dan implementasi repository lokal
     lapak_seed_data.dart   Data contoh untuk demonstrasi
+  services/
+    lapak_service.dart    Alur async pemuatan dan penambahan lapak
   models/                  Model domain
   screens/                 Halaman dan alur navigasi
   widgets/                 Komponen UI yang digunakan ulang
@@ -58,6 +60,12 @@ unggah foto ke server, notifikasi jarak jauh, pembayaran, dan pemrosesan pesanan
 belum memakai backend. Sebelum digunakan sebagai layanan produksi, implementasi
 repository perlu diganti atau dilengkapi dengan penyimpanan persisten dan API
 yang sesuai.
+
+`LapakService` menunggu dengan `Future.delayed` sebelum membaca atau menambah
+lapak agar prototipe dapat menampilkan alur loading dan error seperti saat
+menunggu respons layanan. Jeda ini hanya simulasi, bukan koneksi internet atau
+backend sungguhan; durasinya dapat diatur saat service dibuat, termasuk menjadi
+nol untuk pengujian.
 
 ## Model dan JSON
 
