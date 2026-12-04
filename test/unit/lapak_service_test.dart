@@ -32,7 +32,29 @@ void main() {
       final items = await service.addLapak(newListing);
 
       expect(items.first.id, 'service-test');
-      expect(repository.getAll().first, same(newListing));
+      expect((await repository.getAll()).first, same(newListing));
+    });
+
+    test('exposes lookup, update, and delete operations', () async {
+      final repository = InMemoryLapakRepository();
+      final service = LapakService(
+        repository: repository,
+        responseDelay: Duration.zero,
+      );
+      final listing = sampleLapakItems.first;
+
+      expect((await service.getLapakById(listing.id))?.id, listing.id);
+
+      final updatedItems = await service.updateLapak(
+        listing.copyWith(judul: 'Nama diperbarui'),
+      );
+      expect(
+        updatedItems.firstWhere((item) => item.id == listing.id).judul,
+        'Nama diperbarui',
+      );
+
+      final deletedItems = await service.deleteLapak(listing.id);
+      expect(deletedItems.any((item) => item.id == listing.id), isFalse);
     });
   });
 }

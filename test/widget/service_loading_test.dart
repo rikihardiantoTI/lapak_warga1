@@ -44,8 +44,22 @@ void main() {
 
 class _FailingLapakRepository implements LapakRepository {
   @override
-  List<LapakItem> getAll() => throw StateError('Data source unavailable');
+  Future<List<LapakItem>> getAll() async =>
+      throw StateError('Data source unavailable');
 
   @override
-  void add(LapakItem item) => throw StateError('Data source unavailable');
+  Future<LapakItem?> getById(String id) async =>
+      throw StateError('Data source unavailable');
+
+  @override
+  Future<void> add(LapakItem item) async =>
+      throw StateError('Data source unavailable');
+
+  @override
+  Future<void> update(LapakItem item) async =>
+      throw StateError('Data source unavailable');
+
+  @override
+  Future<void> delete(String id) async =>
+      throw StateError('Data source unavailable');
 }

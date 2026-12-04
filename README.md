@@ -38,10 +38,11 @@ lib/
     theme/                 Tema aplikasi
     lapak_warga_app.dart   Komposisi MaterialApp dan dependensi aplikasi
   data/
-    lapak_repository.dart  Kontrak dan implementasi repository lokal
+    lapak_repository.dart  Kontrak CRUD dan implementasi repository
+    lapak_store.dart       Penyimpanan key-value lokal lintas platform
     lapak_seed_data.dart   Data contoh untuk demonstrasi
   services/
-    lapak_service.dart    Alur async pemuatan dan penambahan lapak
+    lapak_service.dart     Alur async pemuatan dan perubahan lapak
   models/                  Model domain
   screens/                 Halaman dan alur navigasi
   widgets/                 Komponen UI yang digunakan ulang
@@ -53,19 +54,19 @@ test/
 
 ## Data dan batasan prototipe
 
-`InMemoryLapakRepository` memisahkan akses data dari tampilan dan menyediakan
-data contoh. Lapak yang ditambahkan hanya tersedia selama aplikasi berjalan;
-data akan kembali ke contoh awal setelah aplikasi ditutup. Percakapan, akun,
-unggah foto ke server, notifikasi jarak jauh, pembayaran, dan pemrosesan pesanan
-belum memakai backend. Sebelum digunakan sebagai layanan produksi, implementasi
-repository perlu diganti atau dilengkapi dengan penyimpanan persisten dan API
-yang sesuai.
+`SharedPreferencesLapakRepository` menyimpan data lapak sebagai JSON di
+penyimpanan lokal perangkat. Saat pertama kali dibuka, repository memuat data
+contoh; perubahan berikutnya tetap tersimpan setelah aplikasi ditutup.
+`InMemoryLapakRepository` disediakan untuk pengujian. Data lokal ini tidak
+tersinkron ke perangkat lain. Percakapan, akun, unggah foto ke server,
+notifikasi jarak jauh, pembayaran, dan pemrosesan pesanan belum memakai backend.
+Untuk data besar atau banyak pengguna, penyimpanan lokal sebaiknya diganti atau
+dilengkapi dengan database/API.
 
-`LapakService` menunggu dengan `Future.delayed` sebelum membaca atau menambah
-lapak agar prototipe dapat menampilkan alur loading dan error seperti saat
-menunggu respons layanan. Jeda ini hanya simulasi, bukan koneksi internet atau
-backend sungguhan; durasinya dapat diatur saat service dibuat, termasuk menjadi
-nol untuk pengujian.
+`LapakRepository` menyediakan operasi asinkron untuk membaca semua lapak,
+mencari berdasarkan ID, menambah, memperbarui, dan menghapus. `LapakService`
+mengatur alur aplikasi di atas repository. Jeda `Future.delayed` pada service
+hanya simulasi waktu respons; itu bukan koneksi internet atau backend sungguhan.
 
 ## Model dan JSON
 

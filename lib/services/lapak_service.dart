@@ -17,7 +17,24 @@ class LapakService {
 
   Future<List<LapakItem>> addLapak(LapakItem item) async {
     await Future.delayed(responseDelay);
-    repository.add(item);
+    await repository.add(item);
+    return repository.getAll();
+  }
+
+  Future<LapakItem?> getLapakById(String id) async {
+    await Future.delayed(responseDelay);
+    return repository.getById(id);
+  }
+
+  Future<List<LapakItem>> updateLapak(LapakItem item) async {
+    await Future.delayed(responseDelay);
+    await repository.update(item);
+    return repository.getAll();
+  }
+
+  Future<List<LapakItem>> deleteLapak(String id) async {
+    await Future.delayed(responseDelay);
+    await repository.delete(id);
     return repository.getAll();
   }
 }

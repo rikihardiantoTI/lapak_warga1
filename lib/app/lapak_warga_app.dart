@@ -8,7 +8,8 @@ import 'theme/app_theme.dart';
 class LapakWargaApp extends StatelessWidget {
   LapakWargaApp({super.key, LapakService? lapakService})
     : _lapakService =
-          lapakService ?? LapakService(repository: InMemoryLapakRepository());
+          lapakService ??
+          LapakService(repository: SharedPreferencesLapakRepository());
 
   final LapakService _lapakService;
 
