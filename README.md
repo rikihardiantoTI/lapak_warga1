@@ -81,70 +81,91 @@ belum tersedia.
 
 ## Tampilan Aplikasi
 
-Screenshot belum disertakan. Ambil gambar dari emulator atau aplikasi yang
-berjalan, lalu simpan sebagai PNG di `docs/screenshots/` menggunakan nama file
-di bawah. Setelah gambar tersedia, pratinjau akan muncul di bagian ini.
+Screenshot berikut menunjukkan alur utama aplikasi. Semua gambar dibaca dari
+folder `docs/screenshots/`.
 
 ### Beranda
 
-Simpan sebagai `docs/screenshots/beranda.png`.
+Beranda memperkenalkan Lapak Warga, menyediakan pencarian cepat, dan menampilkan
+kategori serta pilihan lapak untuk mulai dijelajahi.
 
 ![Tampilan Beranda Lapak Warga](docs/screenshots/beranda.png)
 
 ### Lapak dan pencarian
 
-Simpan sebagai `docs/screenshots/lapak-pencarian.png`.
+Halaman ini menggabungkan pencarian, filter kategori, pilihan lapak yang sedang
+buka, dan daftar hasil. Pengguna dapat memilih kartu untuk membuka detail lapak.
 
 ![Pencarian dan filter lapak](docs/screenshots/lapak-pencarian.png)
 
 ### Detail lapak
 
-Simpan sebagai `docs/screenshots/detail-lapak.png`.
+Detail menampilkan informasi usaha, kategori, harga, pemilik, dan lokasi. Dari
+halaman ini pengguna dapat menghubungi penjual atau membuat permintaan pesanan.
 
 ![Detail lapak](docs/screenshots/detail-lapak.png)
 
-### Buat dan kelola lapak
+### Membuat lapak
 
-Simpan sebagai `docs/screenshots/buat-lapak.png` dan
-`docs/screenshots/kelola-lapak.png`.
+Form ini digunakan untuk mengisi identitas usaha, kategori, deskripsi, kontak,
+dan daftar harga. Area foto menjelaskan bahwa unggah foto belum tersedia pada
+prototipe.
 
 ![Form pembuatan lapak](docs/screenshots/buat-lapak.png)
+
+### Mengelola lapak
+
+Pemilik dapat melihat ringkasan lapak, mengubah status buka/tutup, mengatur
+informasi dan harga, atau menghapus lapak.
 
 ![Halaman kelola lapak](docs/screenshots/kelola-lapak.png)
 
 ### Pesan
 
-Simpan sebagai `docs/screenshots/pesan.png` dan
-`docs/screenshots/percakapan.png`.
+Daftar percakapan membantu pengguna menemukan penjual yang ingin dihubungi.
+Percakapan pada prototipe merupakan simulasi lokal dan tidak dikirim ke penjual.
 
-![Daftar percakapan](docs/screenshots/pesan.png)
+![Daftar percakapan](docs/screenshots/daftar-percakapan.png)
 
-![Percakapan dengan penjual](docs/screenshots/percakapan.png)
+![Percakapan dengan penjual](docs/screenshots/percakapan-orang.png)
 
 ### Tugas
 
-Simpan sebagai `docs/screenshots/tugas.png`.
+Halaman Tugas menampilkan jumlah tugas aktif, progres penyelesaian, kategori,
+dan daftar pekerjaan yang perlu dilakukan untuk lapak.
 
-![Halaman tugas](docs/screenshots/tugas.png)
+![Halaman tugas lapak](docs/screenshots/tugas-lapak.png)
 
-### Profil dan pengaturan
+### Profil
 
-Simpan sebagai `docs/screenshots/profil.png`,
-`docs/screenshots/edit-profil.png`, dan
-`docs/screenshots/pengaturan-notifikasi.png`.
+Profil merangkum lapak milik pengguna dan menyediakan pintasan ke pengelolaan
+lapak, favorit, serta riwayat pesanan.
 
-![Halaman profil](docs/screenshots/profil.png)
+![Halaman profil](docs/screenshots/halaman-profil.png)
+
+### Edit profil
+
+Nama, nomor telepon, dan alamat rumah dapat diperbarui melalui formulir ini.
 
 ![Form edit profil](docs/screenshots/edit-profil.png)
 
-![Pengaturan notifikasi](docs/screenshots/pengaturan-notifikasi.png)
+### Pengaturan notifikasi
+
+Pengguna dapat memilih kategori pemberitahuan yang diinginkan. Preferensi
+disimpan di perangkat; notifikasi push belum tersedia.
+
+![Pengaturan notifikasi](docs/screenshots/pengaturan%20notifikasi.png)
 
 ### Riwayat pesanan
 
-Simpan sebagai `docs/screenshots/riwayat-pesanan.png`. Gunakan data demonstrasi
-dan pastikan informasi pribadi tidak terlihat.
+Riwayat memperlihatkan permintaan yang dibuat, pilihan lapak, status permintaan,
+dan aksi pembatalan. Pada prototipe, data pesanan hanya tersimpan di perangkat
+dan belum dikonfirmasi oleh penjual.
 
 ![Riwayat permintaan pesanan](docs/screenshots/riwayat-pesanan.png)
+
+> **Privasi:** sebelum README dipublikasikan, samarkan nomor kontak atau alamat
+> pribadi yang mungkin terlihat pada screenshot riwayat pesanan.
 
 ## Teknologi dan Desain
 
