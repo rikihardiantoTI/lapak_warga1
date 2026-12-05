@@ -49,7 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Icon(LucideIcons.mapPin, size: 12, color: Colors.white70),
                 SizedBox(width: 4),
                 Text(
-                  'Lingkungan RW 05 - Sekitar Anda',
+                  'Produk & jasa warga sekitar',
                   style: TextStyle(fontSize: 12, color: Colors.white70),
                 ),
               ],

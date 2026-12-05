@@ -164,17 +164,21 @@ class _ChatListScreenState extends State<ChatListScreen> {
                     const Row(
                       children: [
                         Icon(
-                          Icons.location_on_rounded,
+                          Icons.chat_bubble_outline_rounded,
                           color: Color(0xFF005FA3),
                           size: 14,
                         ),
                         SizedBox(width: 3),
-                        Text(
-                          'RW 05 · Sekitar Anda',
-                          style: TextStyle(
-                            color: Color(0xFF2C4263),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
+                        Flexible(
+                          child: Text(
+                            'Obrolan penjual',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Color(0xFF2C4263),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],

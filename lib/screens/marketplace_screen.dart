@@ -207,7 +207,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                         ),
                       ),
                       Text(
-                        'Lingkungan RW 05 · Sekitar Anda',
+                        'Produk & jasa warga sekitar',
                         style: TextStyle(
                           color: Colors.blueGrey.shade600,
                           fontSize: 12,

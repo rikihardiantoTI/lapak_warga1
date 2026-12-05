@@ -478,13 +478,13 @@ class _IdentityCard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              Icons.storefront_rounded,
+                              Icons.home_work_rounded,
                               color: Color(0xFFA8D5FA),
                               size: 13,
                             ),
                             SizedBox(width: 4),
                             Text(
-                              'PROFIL DEMO',
+                              'WARGA LOKAL',
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 9,

@@ -31,6 +31,7 @@ void main() {
 
     expect(find.text('Lapak Warga'), findsOneWidget);
     expect(find.text('Belanja dekat, kenal tetangga.'), findsOneWidget);
+    expect(find.text('Produk & jasa warga'), findsOneWidget);
     await tester.tap(find.byTooltip('Notifikasi'));
     await tester.pumpAndSettle();
     expect(find.text('Kerja bakti lingkungan'), findsOneWidget);
@@ -51,6 +52,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('navigation-profile')));
     await tester.pumpAndSettle();
     expect(find.text('Status lapak'), findsOneWidget);
+    expect(find.text('WARGA LOKAL'), findsOneWidget);
     expect(find.text('Info warga'), findsNothing);
   });
 

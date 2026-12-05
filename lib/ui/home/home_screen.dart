@@ -215,14 +215,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                     children: [
                       Icon(
-                        Icons.location_on_rounded,
-                        size: 14,
+                        Icons.storefront_outlined,
+                        size: 13,
                         color: Color(0xFF005FA3),
                       ),
-                      SizedBox(width: 3),
+                      SizedBox(width: 4),
                       Flexible(
                         child: Text(
-                          'RW 05 · Sekitar Anda',
+                          'Produk & jasa warga',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -230,11 +230,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontSize: 11,
                           ),
                         ),
-                      ),
-                      Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        size: 15,
-                        color: Color(0xFF2C4263),
                       ),
                     ],
                   ),
@@ -399,7 +394,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 5),
                 const Text(
-                  'Dukung usaha lokal di sekitar RW 05.',
+                  'Dukung usaha lokal di lingkunganmu.',
                   style: TextStyle(
                     color: Color(0xFF07142B),
                     fontSize: 12,

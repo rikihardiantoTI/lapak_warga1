@@ -51,7 +51,7 @@ class MarketplaceCommunityBanner extends StatelessWidget {
                       ),
                       const SizedBox(height: 7),
                       Text(
-                        'Dukung usaha lokal di RW 05.',
+                        'Dukung usaha lokal di lingkunganmu.',
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.82),
                           fontSize: 12,
