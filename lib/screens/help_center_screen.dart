@@ -20,9 +20,11 @@ class HelpCenterScreen extends StatelessWidget {
           'Atur transaksi secara langsung dengan pemilik lapak.',
     ),
     (
-      'Bagaimana cara menghapus lapak?',
-      'Buka Profil, pilih Lapak saya, lalu gunakan tombol hapus pada lapak '
-          'yang ingin dihapus.',
+      'Bagaimana cara mengatur lapak saya?',
+      'Buka Profil, pilih Lapak saya. Ubah status buka atau tutup langsung '
+          'dari sakelar, lalu pilih Atur informasi & harga untuk memperbarui '
+          'kategori, deskripsi, kontak, alamat, atau daftar harga. Tombol hapus '
+          'tersedia di kartu lapak.',
     ),
     (
       'Apakah data saya tersinkron ke perangkat lain?',

@@ -41,7 +41,8 @@ class ChatComposer extends StatelessWidget {
     return Material(
       color: Colors.white,
       elevation: 10,
-      shadowColor: const Color(0xFF173B38).withValues(alpha: 0.08),
+      shadowColor: const Color(0xFF07142B).withValues(alpha: 0.08),
+      shape: const Border(top: BorderSide(color: Color(0xFFB2CEE8))),
       child: SafeArea(
         top: false,
         child: Column(
@@ -68,7 +69,7 @@ class ChatComposer extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.photo_camera_rounded),
-                    color: const Color(0xFF0F766E),
+                    color: const Color(0xFF005FA3),
                   ),
                   IconButton(
                     key: const Key('chat-location-button'),
@@ -86,9 +87,9 @@ class ChatComposer extends StatelessWidget {
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF2F6F5),
+                        color: const Color(0xFFDFEEFA),
                         borderRadius: BorderRadius.circular(26),
-                        border: Border.all(color: const Color(0xFFE3EBE8)),
+                        border: Border.all(color: const Color(0xFFB2CEE8)),
                       ),
                       child: Row(
                         children: [
@@ -103,7 +104,7 @@ class ChatComposer extends StatelessWidget {
                               showEmojiPicker
                                   ? Icons.keyboard_rounded
                                   : Icons.emoji_emotions_outlined,
-                              color: const Color(0xFFAE7C2C),
+                              color: const Color(0xFF005FA3),
                               size: 21,
                             ),
                           ),
@@ -120,7 +121,7 @@ class ChatComposer extends StatelessWidget {
                               decoration: InputDecoration(
                                 hintText: 'Tulis pesan...',
                                 hintStyle: TextStyle(
-                                  color: Colors.blueGrey.shade400,
+                                  color: const Color(0xFF5C7699),
                                   fontSize: 13,
                                 ),
                                 border: InputBorder.none,
@@ -138,7 +139,7 @@ class ChatComposer extends StatelessWidget {
                             visualDensity: VisualDensity.compact,
                             icon: const Icon(
                               Icons.add_circle_outline_rounded,
-                              color: Color(0xFF6B817D),
+                              color: Color(0xFF2C4263),
                               size: 21,
                             ),
                           ),
@@ -316,7 +317,7 @@ class _SendOrRecordButton extends StatelessWidget {
         style: IconButton.styleFrom(
           backgroundColor: isRecording
               ? const Color(0xFFE3564A)
-              : const Color(0xFF0F8A80),
+              : const Color(0xFF005FA3),
           foregroundColor: Colors.white,
         ),
         icon: Icon(icon, size: 21),

@@ -9,6 +9,7 @@ class HomeViewModel extends ChangeNotifier {
   final LapakWargaService service;
   List<LapakItem> _listings = const [];
   bool isLoading = true;
+  bool isSaving = false;
   Object? error;
   bool _isDisposed = false;
 
@@ -28,6 +29,23 @@ class HomeViewModel extends ChangeNotifier {
     } finally {
       if (!_isDisposed) {
         isLoading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> updateLapak(LapakItem item) async {
+    if (_isDisposed || isSaving) return;
+    isSaving = true;
+    error = null;
+    notifyListeners();
+    try {
+      _listings = await service.updateLapak(item);
+    } on Exception catch (exception) {
+      if (!_isDisposed) error = exception;
+    } finally {
+      if (!_isDisposed) {
+        isSaving = false;
         notifyListeners();
       }
     }

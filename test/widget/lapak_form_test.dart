@@ -13,6 +13,11 @@ void main() {
   ) async {
     await tester.pumpWidget(const MaterialApp(home: LapakFormScreen()));
 
+    expect(find.byKey(const Key('listing-photo-placeholder')), findsOneWidget);
+    expect(
+      find.text('Unggah foto belum tersedia di versi demo ini.'),
+      findsOneWidget,
+    );
     await tester.scrollUntilVisible(
       find.text('Terbitkan lapak'),
       350,
@@ -23,6 +28,21 @@ void main() {
 
     expect(find.text('Bagian ini wajib diisi.'), findsWidgets);
     expect(find.text('Masukkan nomor telepon yang valid.'), findsOneWidget);
+  });
+
+  testWidgets('New listing form fits a narrow phone viewport', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: LapakFormScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('listing-title')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('New listing supports custom categories and multiple prices', (
@@ -52,7 +72,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('listing-category')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Lainnya — buat kategori sendiri'));
+    await tester.tap(find.text('Buat kategori sendiri'));
     await tester.pumpAndSettle();
 
     Future<void> enterField(Key key, String value) async {

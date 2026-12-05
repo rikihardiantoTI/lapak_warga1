@@ -10,14 +10,14 @@ class ChatDateDivider extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 13),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.9),
+          color: Colors.white.withValues(alpha: 0.95),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE4ECE9)),
+          border: Border.all(color: const Color(0xFFB2CEE8)),
         ),
         child: const Text(
           'HARI INI',
           style: TextStyle(
-            color: Color(0xFF71827F),
+            color: Color(0xFF5C7699),
             fontSize: 9,
             fontWeight: FontWeight.w800,
             letterSpacing: 1,
@@ -43,17 +43,14 @@ class ChatContactAvatar extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.2),
+        color: const Color(0xFF07142B),
         shape: BoxShape.circle,
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.45),
-          width: 1.4,
-        ),
+        border: Border.all(color: const Color(0xFFB2CEE8), width: 1.4),
       ),
       child: Text(
         initial,
         style: TextStyle(
-          color: Colors.white,
+          color: const Color(0xFFA8D5FA),
           fontSize: size * 0.42,
           fontWeight: FontWeight.w800,
         ),

@@ -95,7 +95,7 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F8F6),
+      backgroundColor: const Color(0xFFEDF5FC),
       appBar: _buildAppBar(),
       body: SafeArea(
         top: false,
@@ -141,14 +141,14 @@ class _ChatScreenState extends State<ChatScreen> {
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
       toolbarHeight: 72,
-      foregroundColor: Colors.white,
-      backgroundColor: const Color(0xFF0F766E),
+      foregroundColor: const Color(0xFF07142B),
+      backgroundColor: const Color(0xFFA8D5FA),
       flexibleSpace: const DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF159A8D), Color(0xFF086B64)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            colors: [Colors.white, Color(0xFFDFEEFA), Color(0xFFA8D5FA)],
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
           ),
         ),
       ),
@@ -178,8 +178,8 @@ class _ChatScreenState extends State<ChatScreen> {
                       height: 7,
                       decoration: BoxDecoration(
                         color: widget.lapak.isBuka
-                            ? const Color(0xFF9FF4C6)
-                            : Colors.white54,
+                            ? const Color(0xFF047857)
+                            : const Color(0xFF5C7699),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -187,13 +187,15 @@ class _ChatScreenState extends State<ChatScreen> {
                     Expanded(
                       child: Text(
                         widget.lapak.isBuka
-                            ? 'Melayani · ${widget.lapak.judul}'
-                            : 'Lapak sedang tutup · ${widget.lapak.judul}',
+                            ? 'Online · ${widget.lapak.judul}'
+                            : 'Offline · ${widget.lapak.judul}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11,
-                          color: Colors.white.withValues(alpha: 0.8),
+                          color: widget.lapak.isBuka
+                              ? const Color(0xFF2C4263)
+                              : const Color(0xFF5C7699),
                         ),
                       ),
                     ),
@@ -210,8 +212,9 @@ class _ChatScreenState extends State<ChatScreen> {
           onPressed: _callOwner,
           icon: const Icon(Icons.call_rounded),
           style: IconButton.styleFrom(
-            backgroundColor: Colors.white.withValues(alpha: 0.13),
-            foregroundColor: Colors.white,
+            backgroundColor: Colors.white.withValues(alpha: 0.9),
+            foregroundColor: const Color(0xFF07142B),
+            side: const BorderSide(color: Color(0xFFB2CEE8)),
           ),
         ),
         const SizedBox(width: 8),
@@ -223,7 +226,7 @@ class _ChatScreenState extends State<ChatScreen> {
     return DecoratedBox(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFFF7FAF8), Color(0xFFEFF7F4)],
+          colors: [Color(0xFFEDF5FC), Color(0xFFCFE5F7)],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),

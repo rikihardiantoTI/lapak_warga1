@@ -23,6 +23,12 @@ class LapakWargaService {
     return lapakRepository.getAll();
   }
 
+  Future<List<LapakItem>> updateLapak(LapakItem item) async {
+    await Future.delayed(responseDelay);
+    await lapakRepository.update(item);
+    return lapakRepository.getAll();
+  }
+
   Future<List<CommunityTask>> loadTasks() async {
     await Future.delayed(responseDelay);
     await taskRepository.load();

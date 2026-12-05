@@ -1,21 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+const _profileInk = Color(0xFF07142B);
+const _profilePrimary = Color(0xFF005FA3);
+const _profileSecondary = Color(0xFF3B9AE8);
+const _profileSurface = Color(0xFFEDF5FC);
+const _profileOutline = Color(0xFFB2CEE8);
+const _profileMuted = Color(0xFF2C4263);
 
 class ProfileScreen extends StatefulWidget {
   final VoidCallback onCreateListing;
   final VoidCallback onOpenMyListings;
   final VoidCallback onOpenFavorites;
+  final VoidCallback onOpenNotifications;
   final VoidCallback onOpenHelp;
   final VoidCallback onOpenGuidelines;
   final VoidCallback onOpenAbout;
+  final Future<bool> Function(bool) onAvailabilityChanged;
+  final int listingCount;
+  final int openListingCount;
 
   const ProfileScreen({
     super.key,
     required this.onCreateListing,
     required this.onOpenMyListings,
     required this.onOpenFavorites,
+    required this.onOpenNotifications,
     required this.onOpenHelp,
     required this.onOpenGuidelines,
     required this.onOpenAbout,
+    required this.onAvailabilityChanged,
+    required this.listingCount,
+    required this.openListingCount,
   });
 
   @override
@@ -23,228 +39,173 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  bool _acceptingOrders = true;
+  late bool _acceptingOrders;
+  bool _isUpdatingAvailability = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _acceptingOrders = _allListingsAreOpen;
+  }
+
+  @override
+  void didUpdateWidget(covariant ProfileScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.listingCount != widget.listingCount ||
+        oldWidget.openListingCount != widget.openListingCount) {
+      _acceptingOrders = _allListingsAreOpen;
+    }
+  }
+
+  bool get _allListingsAreOpen =>
+      widget.listingCount > 0 &&
+      widget.openListingCount == widget.listingCount;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-      children: [
-        Text(
-          'Profil',
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.5,
-          ),
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [_profileSurface, Color(0xFFDFEEFA), Color(0xFFCFE5F7)],
+          stops: [0, 0.55, 1],
         ),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFE9EFED)),
+      ),
+      child: ListView(
+        key: const Key('profile-list'),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+        children: [
+          _ProfileHeader(
+            onOpenFavorites: widget.onOpenFavorites,
+            onOpenNotifications: widget.onOpenNotifications,
           ),
-          child: Column(
+          const SizedBox(height: 18),
+          _IdentityCard(
+            listingCount: widget.listingCount,
+            openListingCount: widget.openListingCount,
+            onEdit: () => _showInfo(
+              context,
+              'Edit profil belum tersedia karena akun belum terhubung. '
+              'Informasi pemilik dapat disesuaikan saat membuat atau mengedit lapak.',
+            ),
+          ),
+          const SizedBox(height: 14),
+          _AvailabilityCard(
+            listingCount: widget.listingCount,
+            openListingCount: widget.openListingCount,
+            isAcceptingOrders: _acceptingOrders,
+            isUpdating: _isUpdatingAvailability,
+            onChanged: _updateAvailability,
+          ),
+          const SizedBox(height: 20),
+          const _ProfileSectionHeading(title: 'Kelola lapak & aktivitas'),
+          const SizedBox(height: 8),
+          _MenuGroup(
             children: [
-              Row(
-                children: [
-                  const CircleAvatar(
-                    radius: 30,
-                    backgroundColor: Color(0xFFE8F4F0),
-                    child: Icon(
-                      Icons.person_rounded,
-                      color: Color(0xFF0F766E),
-                      size: 30,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Budi Santoso',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.verified_rounded,
-                              color: Color(0xFF0F766E),
-                              size: 15,
-                            ),
-                            SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                'Warga RT 02 / RW 05',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 12),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Edit profil',
-                    onPressed: () => _showInfo(
-                      context,
-                      'Fitur edit profil akan tersedia setelah akun terhubung.',
-                    ),
-                    icon: const Icon(Icons.edit_outlined),
-                  ),
-                ],
+              _ProfileMenuItem(
+                icon: Icons.add_business_rounded,
+                title: 'Buka lapak baru',
+                subtitle: 'Tawarkan produk atau jasa ke sekitar Anda',
+                onTap: widget.onCreateListing,
               ),
-              const SizedBox(height: 18),
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF4F7F6),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Row(
-                  children: [
-                    _ProfileStat(value: '3', label: 'Lapak'),
-                    _ProfileStat(value: '48', label: 'Transaksi'),
-                    _ProfileStat(value: '4.9', label: 'Rating'),
-                  ],
+              _ProfileMenuItem(
+                icon: Icons.inventory_2_rounded,
+                title: 'Lapak saya',
+                subtitle: 'Atur status, informasi, kontak, dan harga lapak',
+                badge: widget.listingCount,
+                onTap: widget.onOpenMyListings,
+              ),
+              _ProfileMenuItem(
+                icon: Icons.favorite_rounded,
+                title: 'Lapak tersimpan',
+                subtitle: 'Daftar lapak yang Anda tandai',
+                onTap: widget.onOpenFavorites,
+              ),
+              _ProfileMenuItem(
+                icon: Icons.receipt_long_rounded,
+                title: 'Riwayat pesanan',
+                subtitle: 'Belum tersedia pada versi demo lokal',
+                isLast: true,
+                onTap: () => _showInfo(
+                  context,
+                  'Riwayat pesanan belum tersedia pada versi demo lokal.',
                 ),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 14),
-        Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE9EFED)),
-          ),
-          child: Row(
+          const SizedBox(height: 20),
+          const _ProfileSectionHeading(title: 'Pengaturan & informasi'),
+          const SizedBox(height: 8),
+          _MenuGroup(
             children: [
-              const CircleAvatar(
-                backgroundColor: Color(0xFFE8F4F0),
-                child: Icon(
-                  Icons.storefront_outlined,
-                  color: Color(0xFF0F766E),
+              _ProfileMenuItem(
+                icon: Icons.home_rounded,
+                title: 'Alamat rumah',
+                subtitle: 'Belum diatur pada profil demo',
+                onTap: () => _showInfo(
+                  context,
+                  'Alamat rumah belum disimpan pada profil demo ini.',
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Status lapak',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    Text(
-                      _acceptingOrders
-                          ? 'Siap menerima pesanan'
-                          : 'Sedang tidak menerima pesanan',
-                      style: TextStyle(
-                        color: Colors.blueGrey.shade600,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
+              _ProfileMenuItem(
+                icon: Icons.notifications_active_rounded,
+                title: 'Pengaturan notifikasi',
+                subtitle: 'Atur pengingat dan pemberitahuan',
+                onTap: () => _showInfo(
+                  context,
+                  'Pengaturan notifikasi belum tersedia di versi demo ini.',
                 ),
               ),
-              Switch(
-                value: _acceptingOrders,
-                onChanged: (value) => setState(() => _acceptingOrders = value),
+              _ProfileMenuItem(
+                icon: Icons.groups_rounded,
+                title: 'Panduan komunitas',
+                subtitle: 'Ketentuan berinteraksi dan menjaga keamanan',
+                onTap: widget.onOpenGuidelines,
+              ),
+              _ProfileMenuItem(
+                icon: Icons.info_rounded,
+                title: 'Tentang aplikasi',
+                subtitle: 'Tujuan dan batasan prototipe',
+                isLast: true,
+                onTap: widget.onOpenAbout,
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 14),
-        _MenuGroup(
-          children: [
-            _ProfileMenuItem(
-              icon: Icons.add_business_outlined,
-              title: 'Buka lapak baru',
-              subtitle: 'Tawarkan produk atau jasa ke tetangga',
-              onTap: widget.onCreateListing,
-            ),
-            _ProfileMenuItem(
-              icon: Icons.storefront_outlined,
-              title: 'Lapak saya',
-              subtitle: 'Lihat, edit, atau hapus lapak milik Anda',
-              onTap: widget.onOpenMyListings,
-            ),
-            _ProfileMenuItem(
-              icon: Icons.favorite_border_rounded,
-              title: 'Lapak tersimpan',
-              subtitle: 'Daftar lapak yang Anda tandai',
-              onTap: widget.onOpenFavorites,
-            ),
-            _ProfileMenuItem(
-              icon: Icons.home_outlined,
-              title: 'Alamat rumah',
-              subtitle: 'Blok C3 No. 12, RT 02 / RW 05',
-              onTap: () => _showInfo(
-                context,
-                'Alamat tersimpan hanya sebagai contoh di aplikasi.',
+          const SizedBox(height: 14),
+          OutlinedButton.icon(
+            key: const Key('profile-help-button'),
+            onPressed: widget.onOpenHelp,
+            icon: const Icon(Icons.help_outline_rounded, size: 19),
+            label: const Text('Bantuan & informasi aplikasi'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: _profilePrimary,
+              backgroundColor: Colors.white,
+              side: const BorderSide(color: _profileOutline),
+              minimumSize: const Size.fromHeight(48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(9),
               ),
-            ),
-            _ProfileMenuItem(
-              icon: Icons.receipt_long_outlined,
-              title: 'Riwayat pesanan',
-              subtitle: 'Lihat transaksi dan pesanan Anda',
-              onTap: () => _showInfo(
-                context,
-                'Riwayat pesanan belum tersedia tanpa akun dan layanan backend.',
+              textStyle: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
               ),
-            ),
-            _ProfileMenuItem(
-              icon: Icons.notifications_none_rounded,
-              title: 'Pengaturan notifikasi',
-              subtitle: 'Atur pengingat dan pemberitahuan',
-              onTap: () => _showInfo(
-                context,
-                'Pengaturan notifikasi belum tersedia di versi demo ini.',
-              ),
-            ),
-            _ProfileMenuItem(
-              icon: Icons.groups_outlined,
-              title: 'Panduan komunitas',
-              subtitle: 'Ketentuan berinteraksi dan menjaga keamanan',
-              onTap: widget.onOpenGuidelines,
-            ),
-            _ProfileMenuItem(
-              icon: Icons.info_outline_rounded,
-              title: 'Tentang aplikasi',
-              subtitle: 'Tujuan dan batasan prototipe',
-              isLast: true,
-              onTap: widget.onOpenAbout,
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        OutlinedButton.icon(
-          onPressed: widget.onOpenHelp,
-          icon: const Icon(Icons.help_outline_rounded),
-          label: const Text('Bantuan & informasi aplikasi'),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(50),
-            foregroundColor: const Color(0xFF0F766E),
-            side: const BorderSide(color: Color(0xFFDCE7E4)),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
+  }
+
+  Future<void> _updateAvailability(bool isOpen) async {
+    if (_isUpdatingAvailability || widget.listingCount == 0) return;
+    setState(() => _isUpdatingAvailability = true);
+    final saved = await widget.onAvailabilityChanged(isOpen);
+    if (!mounted) return;
+    setState(() {
+      if (saved) _acceptingOrders = isOpen;
+      _isUpdatingAvailability = false;
+    });
   }
 
   void _showInfo(BuildContext context, String message) {
@@ -263,25 +224,91 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
-class _ProfileStat extends StatelessWidget {
-  final String value;
-  final String label;
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({
+    required this.onOpenFavorites,
+    required this.onOpenNotifications,
+  });
 
-  const _ProfileStat({required this.value, required this.label});
+  final VoidCallback onOpenFavorites;
+  final VoidCallback onOpenNotifications;
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [Colors.white, Color(0xFFDFEEFA), Color(0xFFA8D5FA)],
+        ),
+        border: Border(
+          bottom: BorderSide(color: _profilePrimary.withValues(alpha: 0.7), width: 2),
+        ),
+        borderRadius: BorderRadius.circular(13),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1007142B),
+            blurRadius: 8,
+            offset: Offset(0, 3),
           ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: TextStyle(fontSize: 11, color: Colors.blueGrey.shade600),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [_profilePrimary, _profileSecondary],
+              ),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(
+              Icons.storefront_rounded,
+              color: Colors.white,
+              size: 21,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Lapak Warga',
+                  style: GoogleFonts.spaceGrotesk(
+                    color: _profileInk,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                const Text(
+                  'Profil usaha lokal',
+                  style: TextStyle(
+                    color: _profileMuted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _HeaderAction(
+            key: const Key('profile-favorites-action'),
+            tooltip: 'Lapak tersimpan',
+            icon: Icons.favorite_border_rounded,
+            onPressed: onOpenFavorites,
+          ),
+          const SizedBox(width: 6),
+          _HeaderAction(
+            key: const Key('profile-notifications-action'),
+            tooltip: 'Notifikasi',
+            icon: Icons.notifications_none_rounded,
+            onPressed: onOpenNotifications,
           ),
         ],
       ),
@@ -289,18 +316,394 @@ class _ProfileStat extends StatelessWidget {
   }
 }
 
-class _MenuGroup extends StatelessWidget {
-  final List<Widget> children;
+class _HeaderAction extends StatelessWidget {
+  const _HeaderAction({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
 
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: Icon(icon, size: 19),
+      style: IconButton.styleFrom(
+        foregroundColor: _profileInk,
+        backgroundColor: Colors.white.withValues(alpha: 0.9),
+        side: const BorderSide(color: _profileOutline),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
+        fixedSize: const Size(38, 38),
+        padding: EdgeInsets.zero,
+      ),
+    );
+  }
+}
+
+class _IdentityCard extends StatelessWidget {
+  const _IdentityCard({
+    required this.listingCount,
+    required this.openListingCount,
+    required this.onEdit,
+  });
+
+  final int listingCount;
+  final int openListingCount;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final closedListingCount = listingCount - openListingCount;
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.white, Color(0xFFDFEEFA), Color(0xFFA8D5FA)],
+        ),
+        border: Border.all(color: _profileInk, width: 1.5),
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1607142B),
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 62,
+                height: 62,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: _profileOutline, width: 2),
+                  borderRadius: BorderRadius.circular(9),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x1007142B),
+                      blurRadius: 5,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.person_rounded,
+                  color: _profilePrimary,
+                  size: 34,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Budi Santoso',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.spaceGrotesk(
+                          color: _profileInk,
+                          fontSize: 19,
+                          height: 1.15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      const Text(
+                        'Pemilik lapak lokal',
+                        style: TextStyle(
+                          color: _profileMuted,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _profileInk,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.storefront_rounded,
+                              color: Color(0xFFA8D5FA),
+                              size: 13,
+                            ),
+                            SizedBox(width: 4),
+                            Text(
+                              'PROFIL DEMO',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              IconButton(
+                key: const Key('edit-profile-button'),
+                tooltip: 'Edit profil',
+                onPressed: onEdit,
+                icon: const Icon(Icons.edit_rounded, size: 18),
+                style: IconButton.styleFrom(
+                  foregroundColor: _profilePrimary,
+                  backgroundColor: Colors.white,
+                  side: const BorderSide(color: _profileOutline),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(7),
+                  ),
+                  fixedSize: const Size(36, 36),
+                  padding: EdgeInsets.zero,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 15),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 11),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.9),
+              border: Border.all(color: _profileOutline),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Row(
+              children: [
+                _ProfileStat(
+                  value: '$listingCount',
+                  label: 'Lapak',
+                  color: _profilePrimary,
+                ),
+                _ProfileStat(
+                  value: '$openListingCount',
+                  label: 'Buka',
+                  color: const Color(0xFF047857),
+                  showDivider: true,
+                ),
+                _ProfileStat(
+                  value: '$closedListingCount',
+                  label: 'Tutup',
+                  color: _profileMuted,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProfileStat extends StatelessWidget {
+  const _ProfileStat({
+    required this.value,
+    required this.label,
+    required this.color,
+    this.showDivider = false,
+  });
+
+  final String value;
+  final String label;
+  final Color color;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        decoration: showDivider
+            ? const BoxDecoration(
+                border: Border.symmetric(
+                  vertical: BorderSide(color: _profileOutline),
+                ),
+              )
+            : null,
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: GoogleFonts.spaceGrotesk(
+                color: color,
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: const TextStyle(
+                color: _profileMuted,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AvailabilityCard extends StatelessWidget {
+  const _AvailabilityCard({
+    required this.listingCount,
+    required this.openListingCount,
+    required this.isAcceptingOrders,
+    required this.isUpdating,
+    required this.onChanged,
+  });
+
+  final int listingCount;
+  final int openListingCount;
+  final bool isAcceptingOrders;
+  final bool isUpdating;
+  final ValueChanged<bool> onChanged;
+
+  String get _statusDescription {
+    if (listingCount == 0) return 'Buat lapak untuk mulai menerima pesanan';
+    if (openListingCount == listingCount) {
+      return 'Semua lapak siap menerima pesanan';
+    }
+    if (openListingCount == 0) return 'Semua lapak sedang tutup';
+    return '$openListingCount dari $listingCount lapak sedang buka';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(13, 12, 8, 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: _profileOutline),
+        borderRadius: BorderRadius.circular(11),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0C07142B),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 39,
+            height: 39,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [_profilePrimary, _profileSecondary],
+              ),
+              borderRadius: BorderRadius.circular(7),
+            ),
+            child: const Icon(
+              Icons.storefront_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Status lapak',
+                  style: GoogleFonts.spaceGrotesk(
+                    color: _profileInk,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  isUpdating ? 'Memperbarui status...' : _statusDescription,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: _profileMuted,
+                    fontSize: 11,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Switch(
+            key: const Key('profile-availability-switch'),
+            value: isAcceptingOrders,
+            onChanged: listingCount == 0 || isUpdating ? null : onChanged,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProfileSectionHeading extends StatelessWidget {
+  const _ProfileSectionHeading({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Text(
+        title.toUpperCase(),
+        style: const TextStyle(
+          color: _profileMuted,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.7,
+        ),
+      ),
+    );
+  }
+}
+
+class _MenuGroup extends StatelessWidget {
   const _MenuGroup({required this.children});
+
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE9EFED)),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: _profileOutline),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0C07142B),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(children: children),
     );
@@ -308,19 +711,21 @@ class _MenuGroup extends StatelessWidget {
 }
 
 class _ProfileMenuItem extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final bool isLast;
-
   const _ProfileMenuItem({
     required this.icon,
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.badge,
     this.isLast = false,
   });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final int? badge;
+  final bool isLast;
 
   @override
   Widget build(BuildContext context) {
@@ -329,20 +734,72 @@ class _ProfileMenuItem extends StatelessWidget {
         Material(
           color: Colors.transparent,
           child: ListTile(
-            leading: CircleAvatar(
-              backgroundColor: const Color(0xFFF0F5F3),
-              child: Icon(icon, size: 20, color: const Color(0xFF0F766E)),
+            key: ValueKey('profile-menu-$title'),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 2,
+            ),
+            minLeadingWidth: 38,
+            leading: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: _profileSurface,
+                borderRadius: BorderRadius.circular(7),
+              ),
+              child: Icon(icon, size: 19, color: _profilePrimary),
             ),
             title: Text(
               title,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+              style: GoogleFonts.spaceGrotesk(
+                color: _profileInk,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-            subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            subtitle: Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: _profileMuted, fontSize: 11),
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (badge != null)
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 22),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _profilePrimary,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      '$badge',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                const SizedBox(width: 5),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: _profileMuted,
+                  size: 20,
+                ),
+              ],
+            ),
             onTap: onTap,
           ),
         ),
-        if (!isLast) const Divider(height: 1, indent: 68, endIndent: 14),
+        if (!isLast)
+          const Divider(height: 1, indent: 58, endIndent: 12, color: _profileOutline),
       ],
     );
   }

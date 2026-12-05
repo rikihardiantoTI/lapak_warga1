@@ -20,13 +20,21 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
 
     final serviceShortcut = find.byKey(
       const ValueKey('home-category-Jasa Tukang'),
     );
+    await tester.ensureVisible(serviceShortcut);
+    await tester.pumpAndSettle();
     await tester.tap(serviceShortcut);
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('Pilihan tetangga'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Pilihan tetangga'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Bengkel Motor Mas Budi'),
@@ -35,6 +43,33 @@ void main() {
     );
     expect(find.text('Bengkel Motor Mas Budi'), findsOneWidget);
     expect(find.text('Nasi Uduk & Gorengan Bu Siti'), findsNothing);
+  });
+
+  testWidgets('Home create-lapak card opens the listing form', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      LapakWargaApp(
+        lapakStore: InMemoryLapakStore(),
+        lapakRepository: InMemoryLapakRepository(),
+        serviceResponseDelay: Duration.zero,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final createListingCard = find.byKey(
+      const ValueKey('home-category-create-listing'),
+    );
+    await tester.ensureVisible(createListingCard);
+    await tester.pumpAndSettle();
+    await tester.tap(createListingCard);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buat lapak baru'), findsOneWidget);
+    expect(find.text('Identitas lapak'), findsOneWidget);
   });
 
   testWidgets('Home and categories fit a narrow phone viewport', (

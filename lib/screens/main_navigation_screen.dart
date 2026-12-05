@@ -87,6 +87,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           onEdit: _editListing,
           onDelete: _deleteListing,
           onOpenDetail: _openDetail,
+          onToggleStatus: _setManagedListingAvailability,
         ),
       ),
     );
@@ -121,6 +122,23 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
+  Future<bool> _setManagedListingAvailability(
+    LapakItem listing,
+    bool isOpen,
+  ) async {
+    await _viewModel.updateLapak(listing.copyWith(isBuka: isOpen));
+    if (!mounted) return _viewModel.saveError == null;
+    final error = _viewModel.saveError;
+    _showMessage(
+      error == null
+          ? isOpen
+                ? 'Lapak "${listing.judul}" sekarang buka.'
+                : 'Lapak "${listing.judul}" sekarang tutup.'
+          : 'Status lapak gagal diperbarui: $error',
+    );
+    return error == null;
+  }
+
   Future<void> _openCreateListing() async {
     final item = await Navigator.of(context).push<LapakItem>(
       MaterialPageRoute(builder: (_) => const LapakFormScreen()),
@@ -136,6 +154,34 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           ? 'Lapak berhasil ditambahkan di perangkat ini.'
           : 'Lapak gagal ditambahkan: $error',
     );
+  }
+
+  Future<bool> _setLapakAvailability(bool isOpen) async {
+    final ownedListings = _viewModel.items
+        .where((item) => item.pemilik == MyListingsScreen.currentOwner)
+        .toList();
+    if (ownedListings.isEmpty) return false;
+
+    for (final listing in ownedListings) {
+      await _viewModel.updateLapak(listing.copyWith(isBuka: isOpen));
+      if (_viewModel.saveError != null) {
+        if (mounted) {
+          _showMessage(
+            'Status lapak gagal diperbarui: ${_viewModel.saveError}',
+          );
+        }
+        return false;
+      }
+    }
+
+    if (mounted) {
+      _showMessage(
+        isOpen
+            ? 'Semua lapak Anda sekarang buka.'
+            : 'Semua lapak Anda sekarang tutup.',
+      );
+    }
+    return true;
   }
 
   void _showMessage(String message) {
@@ -212,9 +258,20 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       ),
       ChatListScreen(items: items, onOpenLapak: _openDetail),
       ProfileScreen(
+        listingCount: items
+            .where((item) => item.pemilik == MyListingsScreen.currentOwner)
+            .length,
+        openListingCount: items
+            .where(
+              (item) =>
+                  item.pemilik == MyListingsScreen.currentOwner && item.isBuka,
+            )
+            .length,
         onCreateListing: _openCreateListing,
         onOpenMyListings: () => _openMyListings(items),
         onOpenFavorites: () => _openFavorites(items),
+        onOpenNotifications: () => _openNotifications(items),
+        onAvailabilityChanged: _setLapakAvailability,
         onOpenHelp: () => _openInformationPage(const HelpCenterScreen()),
         onOpenGuidelines: () =>
             _openInformationPage(const CommunityGuidelinesScreen()),

@@ -33,12 +33,12 @@ class ChatMessageBubble extends StatelessWidget {
             color: isMine ? null : Colors.white,
             gradient: isMine
                 ? const LinearGradient(
-                    colors: [Color(0xFF11998E), Color(0xFF087F76)],
+                    colors: [Color(0xFF005FA3), Color(0xFF1E3A6E)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   )
                 : null,
-            border: isMine ? null : Border.all(color: const Color(0xFFE6ECEA)),
+            border: isMine ? null : Border.all(color: const Color(0xFFB2CEE8)),
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(20),
               topRight: const Radius.circular(20),
@@ -47,7 +47,7 @@ class ChatMessageBubble extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF173B38).withValues(alpha: 0.06),
+                color: const Color(0xFF07142B).withValues(alpha: 0.06),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -92,7 +92,7 @@ class ChatMessageBubble extends StatelessWidget {
         return Text(
           message.text ?? '',
           style: TextStyle(
-            color: message.isMine ? Colors.white : const Color(0xFF243634),
+            color: message.isMine ? Colors.white : const Color(0xFF07142B),
             fontSize: 14,
             height: 1.4,
           ),
@@ -114,7 +114,7 @@ class ChatMessageBubble extends StatelessWidget {
             errorBuilder: (_, _, _) => Container(
               width: 240,
               height: 150,
-              color: const Color(0xFFE8F4F0),
+              color: const Color(0xFFDFEEFA),
               alignment: Alignment.center,
               child: const Icon(Icons.broken_image_outlined, size: 32),
             ),
@@ -176,7 +176,7 @@ class _LocationMessage extends StatelessWidget {
                     const DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [Color(0xFFD8EEE8), Color(0xFFB8DBD2)],
+                          colors: [Color(0xFFDFEEFA), Color(0xFFCFE5F7)],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -220,7 +220,7 @@ class _LocationMessage extends StatelessWidget {
                         child: const Text(
                           'PETA',
                           style: TextStyle(
-                            color: Color(0xFF0F766E),
+                            color: Color(0xFF005FA3),
                             fontSize: 9,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.7,
@@ -248,7 +248,7 @@ class _LocationMessage extends StatelessWidget {
                           const Text(
                             'Lokasi saya',
                             style: TextStyle(
-                              color: Color(0xFF243634),
+                              color: Color(0xFF07142B),
                               fontWeight: FontWeight.w800,
                               fontSize: 12,
                             ),
@@ -266,7 +266,7 @@ class _LocationMessage extends StatelessWidget {
                     ),
                     const Icon(
                       Icons.open_in_new_rounded,
-                      color: Color(0xFF0F766E),
+                      color: Color(0xFF005FA3),
                       size: 16,
                     ),
                   ],
@@ -359,8 +359,8 @@ class _VoiceNotePlayerState extends State<_VoiceNotePlayer> {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = widget.isMine ? Colors.white : const Color(0xFF0F766E);
-    final muted = widget.isMine ? Colors.white70 : Colors.blueGrey.shade500;
+    final foreground = widget.isMine ? Colors.white : const Color(0xFF005FA3);
+    final muted = widget.isMine ? Colors.white70 : const Color(0xFF5C7699);
 
     return SizedBox(
       width: 230,
@@ -373,7 +373,7 @@ class _VoiceNotePlayerState extends State<_VoiceNotePlayer> {
             style: IconButton.styleFrom(
               backgroundColor: widget.isMine
                   ? Colors.white.withValues(alpha: 0.18)
-                  : const Color(0xFFE8F4F0),
+                  : const Color(0xFFDFEEFA),
               foregroundColor: foreground,
               minimumSize: const Size(38, 38),
               padding: EdgeInsets.zero,

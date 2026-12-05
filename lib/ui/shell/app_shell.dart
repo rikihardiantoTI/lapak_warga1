@@ -147,9 +147,80 @@ class _AppShellState extends State<AppShell> {
           onEdit: _editListing,
           onDelete: _deleteListing,
           onOpenDetail: _openDetail,
+          onToggleStatus: _setManagedListingAvailability,
         ),
       ),
     );
+  }
+
+  Future<bool> _setManagedListingAvailability(
+    LapakItem listing,
+    bool isOpen,
+  ) async {
+    final dataViewModel = context.read<MainNavigationViewModel>();
+    final homeViewModel = context.read<HomeViewModel>();
+    final categoriesViewModel = context.read<ListingCategoriesViewModel>();
+
+    await homeViewModel.updateLapak(listing.copyWith(isBuka: isOpen));
+    if (homeViewModel.error != null) {
+      final updateError = homeViewModel.error;
+      await homeViewModel.load();
+      await categoriesViewModel.load();
+      await dataViewModel.loadLapak();
+      if (mounted) {
+        _showMessage('Status lapak gagal diperbarui: $updateError');
+      }
+      return false;
+    }
+
+    await dataViewModel.loadLapak();
+    await categoriesViewModel.load();
+    if (mounted) {
+      _showMessage(
+        isOpen
+            ? 'Lapak "${listing.judul}" sekarang buka.'
+            : 'Lapak "${listing.judul}" sekarang tutup.',
+      );
+    }
+    return true;
+  }
+
+  Future<bool> _setLapakAvailability(bool isOpen) async {
+    final dataViewModel = context.read<MainNavigationViewModel>();
+    final homeViewModel = context.read<HomeViewModel>();
+    final categoriesViewModel = context.read<ListingCategoriesViewModel>();
+    final ownedListings = homeViewModel.listings
+        .where((item) => item.pemilik == MyListingsScreen.currentOwner)
+        .toList();
+    if (ownedListings.isEmpty) {
+      if (mounted) _showMessage('Anda belum memiliki lapak untuk diperbarui.');
+      return false;
+    }
+
+    for (final listing in ownedListings) {
+      await homeViewModel.updateLapak(listing.copyWith(isBuka: isOpen));
+      if (homeViewModel.error != null) {
+        final updateError = homeViewModel.error;
+        await homeViewModel.load();
+        await categoriesViewModel.load();
+        await dataViewModel.loadLapak();
+        if (mounted) {
+          _showMessage('Status lapak gagal diperbarui: $updateError');
+        }
+        return false;
+      }
+    }
+
+    await dataViewModel.loadLapak();
+    await categoriesViewModel.load();
+    if (mounted) {
+      _showMessage(
+        isOpen
+            ? 'Semua lapak Anda sekarang buka.'
+            : 'Semua lapak Anda sekarang tutup.',
+      );
+    }
+    return true;
   }
 
   void _openPage(Widget page) {
@@ -175,30 +246,52 @@ class _AppShellState extends State<AppShell> {
         ),
       ),
       const TasksScreen(),
-      ProfileScreen(
-        onCreateListing: _openNewListing,
-        onOpenMyListings: _openMyListings,
-        onOpenFavorites: _openFavorites,
-        onOpenHelp: () => _openPage(const HelpCenterScreen()),
-        onOpenGuidelines: () => _openPage(const CommunityGuidelinesScreen()),
-        onOpenAbout: () => _openPage(const AboutAppScreen()),
+      Consumer<HomeViewModel>(
+        builder: (context, homeViewModel, _) {
+          final ownedListings = homeViewModel.listings
+              .where((item) => item.pemilik == MyListingsScreen.currentOwner)
+              .toList();
+          return ProfileScreen(
+            listingCount: ownedListings.length,
+            openListingCount: ownedListings.where((item) => item.isBuka).length,
+            onCreateListing: _openNewListing,
+            onOpenMyListings: _openMyListings,
+            onOpenFavorites: _openFavorites,
+            onOpenNotifications: _openNotifications,
+            onAvailabilityChanged: _setLapakAvailability,
+            onOpenHelp: () => _openPage(const HelpCenterScreen()),
+            onOpenGuidelines: () =>
+                _openPage(const CommunityGuidelinesScreen()),
+            onOpenAbout: () => _openPage(const AboutAppScreen()),
+          );
+        },
       ),
     ];
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 448),
-            child: SizedBox.expand(
-              child: IndexedStack(index: _selectedIndex, children: pages),
-            ),
+        child: SizedBox.expand(
+          child: IndexedStack(
+            index: _selectedIndex,
+            children: [
+              pages.first,
+              for (final page in pages.skip(1))
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 448),
+                    child: SizedBox.expand(child: page),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
-      bottomNavigationBar: ColoredBox(
-        color: Colors.white,
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: Color(0xFFB2CEE8))),
+        ),
         child: SafeArea(
           top: false,
           child: SizedBox(
@@ -206,54 +299,78 @@ class _AppShellState extends State<AppShell> {
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 448),
-                child: NavigationBar(
-                  selectedIndex: _selectedIndex,
-                  onDestinationSelected: (index) =>
-                      setState(() => _selectedIndex = index),
-                  destinations: [
-                    const NavigationDestination(
-                      key: ValueKey('navigation-home'),
-                      icon: Icon(Icons.home_outlined),
-                      selectedIcon: Icon(Icons.home_rounded),
-                      label: 'Beranda',
-                    ),
-                    const NavigationDestination(
-                      key: ValueKey('navigation-listings'),
-                      icon: Icon(Icons.storefront_outlined),
-                      selectedIcon: Icon(Icons.storefront_rounded),
-                      label: 'Lapak',
-                    ),
-                    const NavigationDestination(
-                      key: ValueKey('navigation-messages'),
-                      icon: Icon(Icons.chat_bubble_outline_rounded),
-                      selectedIcon: Icon(Icons.chat_bubble_rounded),
-                      label: 'Pesan',
-                    ),
-                    NavigationDestination(
-                      key: const ValueKey('navigation-tasks'),
-                      icon: Consumer<CommunityTaskRepository>(
-                        builder: (context, repository, _) => Badge(
-                          isLabelVisible: repository.incompleteCount > 0,
-                          label: Text('${repository.incompleteCount}'),
-                          child: const Icon(Icons.checklist_outlined),
-                        ),
+                child: NavigationBarTheme(
+                  data: NavigationBarThemeData(
+                    backgroundColor: Colors.white,
+                    indicatorColor: Color(0xFFDFEEFA),
+                    iconTheme: WidgetStateProperty.resolveWith(
+                      (states) => IconThemeData(
+                        color: states.contains(WidgetState.selected)
+                            ? const Color(0xFF005FA3)
+                            : const Color(0xFF2C4263),
                       ),
-                      selectedIcon: Consumer<CommunityTaskRepository>(
-                        builder: (context, repository, _) => Badge(
-                          isLabelVisible: repository.incompleteCount > 0,
-                          label: Text('${repository.incompleteCount}'),
-                          child: const Icon(Icons.checklist_rounded),
-                        ),
+                    ),
+                    labelTextStyle: WidgetStateProperty.resolveWith(
+                      (states) => TextStyle(
+                        color: states.contains(WidgetState.selected)
+                            ? const Color(0xFF005FA3)
+                            : const Color(0xFF2C4263),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
                       ),
-                      label: 'Tugas',
                     ),
-                    const NavigationDestination(
-                      key: ValueKey('navigation-profile'),
-                      icon: Icon(Icons.person_outline_rounded),
-                      selectedIcon: Icon(Icons.person_rounded),
-                      label: 'Profil',
-                    ),
-                  ],
+                    elevation: 0,
+                    surfaceTintColor: Colors.white,
+                  ),
+                  child: NavigationBar(
+                    selectedIndex: _selectedIndex,
+                    onDestinationSelected: (index) =>
+                        setState(() => _selectedIndex = index),
+                    destinations: [
+                      const NavigationDestination(
+                        key: ValueKey('navigation-home'),
+                        icon: Icon(Icons.home_outlined),
+                        selectedIcon: Icon(Icons.home_rounded),
+                        label: 'Beranda',
+                      ),
+                      const NavigationDestination(
+                        key: ValueKey('navigation-listings'),
+                        icon: Icon(Icons.storefront_outlined),
+                        selectedIcon: Icon(Icons.storefront_rounded),
+                        label: 'Lapak',
+                      ),
+                      const NavigationDestination(
+                        key: ValueKey('navigation-messages'),
+                        icon: Icon(Icons.chat_bubble_outline_rounded),
+                        selectedIcon: Icon(Icons.chat_bubble_rounded),
+                        label: 'Pesan',
+                      ),
+                      NavigationDestination(
+                        key: const ValueKey('navigation-tasks'),
+                        icon: Consumer<CommunityTaskRepository>(
+                          builder: (context, repository, _) => Badge(
+                            isLabelVisible: repository.incompleteCount > 0,
+                            label: Text('${repository.incompleteCount}'),
+                            child: const Icon(Icons.checklist_outlined),
+                          ),
+                        ),
+                        selectedIcon: Consumer<CommunityTaskRepository>(
+                          builder: (context, repository, _) => Badge(
+                            isLabelVisible: repository.incompleteCount > 0,
+                            label: Text('${repository.incompleteCount}'),
+                            child: const Icon(Icons.checklist_rounded),
+                          ),
+                        ),
+                        label: 'Tugas',
+                      ),
+                      const NavigationDestination(
+                        key: ValueKey('navigation-profile'),
+                        icon: Icon(Icons.person_outline_rounded),
+                        selectedIcon: Icon(Icons.person_rounded),
+                        label: 'Profil',
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

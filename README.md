@@ -111,7 +111,7 @@ repository, perubahan status tugas, serta alur widget halaman utama, percakapan,
 dan pembuatan tugas lapak.
 
 **Hasil pemeriksaan terbaru:** `flutter analyze` bersih; `flutter test`
-meluluskan 43 test; `flutter build web` berhasil.
+meluluskan 45 test; `flutter build web` berhasil.
 
 ## Batasan prototipe
 
