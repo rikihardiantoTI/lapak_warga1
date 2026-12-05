@@ -69,28 +69,28 @@ class ListingCategoriesViewModel extends ChangeNotifier {
     if (index < 0 || index >= categories.length || index == _selectedCategory) {
       return;
     }
-
-    void setSearchQuery(String query) {
-      final normalizedQuery = query.trim();
-      if (normalizedQuery == _searchQuery) return;
-      _searchQuery = normalizedQuery;
-      notifyListeners();
-    }
-
-    void setOpenOnly(bool value) {
-      if (value == _openOnly) return;
-      _openOnly = value;
-      notifyListeners();
-    }
-
-    void clearFilters() {
-      if (!hasActiveFilters) return;
-      _selectedCategory = 0;
-      _searchQuery = '';
-      _openOnly = false;
-      notifyListeners();
-    }
     _selectedCategory = index;
+    notifyListeners();
+  }
+
+  void setSearchQuery(String query) {
+    final normalizedQuery = query.trim();
+    if (normalizedQuery == _searchQuery) return;
+    _searchQuery = normalizedQuery;
+    notifyListeners();
+  }
+
+  void setOpenOnly(bool value) {
+    if (value == _openOnly) return;
+    _openOnly = value;
+    notifyListeners();
+  }
+
+  void clearFilters() {
+    if (!hasActiveFilters) return;
+    _selectedCategory = 0;
+    _searchQuery = '';
+    _openOnly = false;
     notifyListeners();
   }
 

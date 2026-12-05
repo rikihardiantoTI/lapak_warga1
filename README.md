@@ -41,9 +41,11 @@ fitur terkait pada halaman pendukung.
 
 Tema aplikasi adalah **pasar lokal warga**. Beranda menampilkan lapak di sekitar
 dan memberi jalan cepat untuk mencari, menyimpan, serta mempromosikan usaha.
-Lapak memisahkan produk dari jasa, Pesan membuka percakapan simulasi, dan Tugas
-membantu penjual mengatur pekerjaan untuk lapaknya. Informasi lingkungan umum
-tidak ditampilkan karena berada di luar fokus aplikasi.
+Tab Lapak menyediakan pencarian nama lapak, produk, atau jasa, filter kategori,
+serta pilihan untuk menampilkan lapak yang sedang buka. Pesan membuka percakapan
+simulasi, dan Tugas membantu penjual mengatur pekerjaan untuk lapaknya.
+Informasi lingkungan umum tidak ditampilkan karena berada di luar fokus
+aplikasi.
 
 ## Struktur dan tanggung jawab
 
@@ -118,10 +120,11 @@ Pastikan screenshot tidak menampilkan data pribadi atau notifikasi perangkat.
 
 Jalankan `flutter test` untuk menguji model dan serialisasi JSON, persistensi
 repository, perubahan status tugas, pengaturan profil, preferensi notifikasi,
-serta alur pembuatan dan pembatalan permintaan pesanan.
+alur pembuatan dan pembatalan permintaan pesanan, serta pencarian dan filter
+lapak.
 
 **Hasil pemeriksaan terbaru:** `flutter analyze` bersih; `flutter test`
-meluluskan 56 test; `flutter build web` berhasil.
+meluluskan 57 test; `flutter build web` berhasil.
 
 ## Batasan prototipe
 

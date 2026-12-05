@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lapak_warga/app/lapak_warga_app.dart';
+import 'package:lapak_warga/data/lapak_seed_data.dart';
 import 'package:lapak_warga/data/repositories/lapak_repository.dart';
 
 import '../support/in_memory_lapak_store.dart';
@@ -123,5 +124,51 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.text('Nasi Uduk & Gorengan Bu Siti'), findsOneWidget);
+  });
+
+  testWidgets('Lapak search and open filter work together', (
+    WidgetTester tester,
+  ) async {
+    final closedListing = sampleLapakItems.first.copyWith(
+      id: 'closed-bengkel',
+      judul: 'Bengkel Khusus Tutup',
+      isBuka: false,
+    );
+    await tester.pumpWidget(
+      LapakWargaApp(
+        lapakStore: InMemoryLapakStore(),
+        lapakRepository: InMemoryLapakRepository(
+          initialItems: [sampleLapakItems.first, closedListing],
+        ),
+        serviceResponseDelay: Duration.zero,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('navigation-listings')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('listing-search-field')),
+      'bengkel',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Bengkel Motor Mas Budi'), findsOneWidget);
+    expect(find.text('Bengkel Khusus Tutup'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('listing-open-only-filter')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bengkel Motor Mas Budi'), findsOneWidget);
+    expect(find.text('Bengkel Khusus Tutup'), findsNothing);
+
+    await tester.enterText(
+      find.byKey(const Key('listing-search-field')),
+      'tidak ada lapak ini',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Lapak tidak ditemukan'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('listing-clear-filters')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bengkel Motor Mas Budi'), findsOneWidget);
+    expect(find.text('Bengkel Khusus Tutup'), findsOneWidget);
   });
 }
