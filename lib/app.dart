@@ -4,6 +4,8 @@ import 'data/repositories/community_request_repository.dart';
 import 'data/repositories/community_info_repository.dart';
 import 'data/repositories/community_task_repository.dart';
 import 'data/favorite_listings_repository.dart';
+import 'data/order_history_repository.dart';
+import 'data/profile_repository.dart';
 import 'data/repositories/lapak_repository.dart';
 import 'data/lapak_store.dart';
 import 'config/dependencies.dart';
@@ -18,6 +20,8 @@ class LapakWargaApp extends StatelessWidget {
     this.lapakService,
     this.lapakStore,
     this.favoriteListingsRepository,
+    this.profileRepository,
+    this.orderHistoryRepository,
     this.communityInfoRepository,
     this.communityRequestRepository,
     this.communityTaskRepository,
@@ -28,6 +32,8 @@ class LapakWargaApp extends StatelessWidget {
   final LapakService? lapakService;
   final LapakStore? lapakStore;
   final FavoriteListingsRepository? favoriteListingsRepository;
+  final ProfileRepository? profileRepository;
+  final OrderHistoryRepository? orderHistoryRepository;
   final CommunityInfoRepository? communityInfoRepository;
   final CommunityRequestRepository? communityRequestRepository;
   final CommunityTaskRepository? communityTaskRepository;
@@ -40,6 +46,8 @@ class LapakWargaApp extends StatelessWidget {
       lapakService: lapakService,
       lapakStore: lapakStore,
       favoriteListingsRepository: favoriteListingsRepository,
+      profileRepository: profileRepository,
+      orderHistoryRepository: orderHistoryRepository,
       communityInfoRepository: communityInfoRepository,
       communityRequestRepository: communityRequestRepository,
       communityTaskRepository: communityTaskRepository,

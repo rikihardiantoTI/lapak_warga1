@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 
 import '../data/favorite_listings_repository.dart';
 import '../data/lapak_store.dart';
+import '../data/order_history_repository.dart';
+import '../data/profile_repository.dart';
 import '../data/repositories/community_info_repository.dart';
 import '../data/repositories/community_request_repository.dart';
 import '../data/repositories/community_task_repository.dart';
@@ -26,6 +28,8 @@ class AppDependencies extends StatelessWidget {
     this.lapakService,
     this.lapakStore,
     this.favoriteListingsRepository,
+    this.profileRepository,
+    this.orderHistoryRepository,
     this.communityInfoRepository,
     this.communityRequestRepository,
     this.communityTaskRepository,
@@ -37,6 +41,8 @@ class AppDependencies extends StatelessWidget {
   final LapakService? lapakService;
   final LapakStore? lapakStore;
   final FavoriteListingsRepository? favoriteListingsRepository;
+  final ProfileRepository? profileRepository;
+  final OrderHistoryRepository? orderHistoryRepository;
   final CommunityInfoRepository? communityInfoRepository;
   final CommunityRequestRepository? communityRequestRepository;
   final CommunityTaskRepository? communityTaskRepository;
@@ -55,6 +61,20 @@ class AppDependencies extends StatelessWidget {
           create: (_) =>
               favoriteListingsRepository ??
               LocalFavoriteListingsRepository(
+                store: lapakStore ?? SharedPreferencesLapakStore(),
+              ),
+        ),
+        Provider<ProfileRepository>(
+          create: (_) =>
+              profileRepository ??
+              LocalProfileRepository(
+                store: lapakStore ?? SharedPreferencesLapakStore(),
+              ),
+        ),
+        Provider<OrderHistoryRepository>(
+          create: (_) =>
+              orderHistoryRepository ??
+              LocalOrderHistoryRepository(
                 store: lapakStore ?? SharedPreferencesLapakStore(),
               ),
         ),

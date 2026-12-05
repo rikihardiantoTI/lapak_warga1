@@ -4,9 +4,17 @@ Aplikasi Flutter untuk membantu warga menemukan dan mempromosikan produk serta
 jasa di lingkungan sekitar. Navigasi utama berfokus pada **Beranda**,
 **Lapak**, **Pesan**, **Tugas**, dan **Profil**.
 
-Data contoh, lapak, favorit, dan tugas disimpan lokal di perangkat. Aplikasi
-belum memiliki backend, autentikasi, atau sinkronisasi antarperangkat. Fitur
-Pesan merupakan simulasi lokal; pesan tidak dikirim atau diterima oleh penjual.
+Data contoh, lapak, favorit, tugas, profil, preferensi notifikasi, dan
+permintaan pesanan disimpan lokal di perangkat. Aplikasi belum memiliki
+backend, autentikasi, atau sinkronisasi antarperangkat. Fitur Pesan merupakan
+simulasi lokal; pesan tidak dikirim atau diterima oleh penjual.
+
+Pengguna dapat mengubah nama, nomor telepon, dan alamat rumah. Permintaan
+pesanan dibuat dari detail lapak dan tampil di Riwayat pesanan, termasuk pilihan
+untuk membatalkan permintaan. Permintaan hanya tersimpan di perangkat; penjual
+belum menerima pemberitahuan dan pembayaran tidak diproses melalui aplikasi.
+Preferensi notifikasi juga tersimpan lokal, tetapi notifikasi push belum
+tersedia.
 
 ## Persyaratan dan menjalankan aplikasi
 
@@ -78,6 +86,8 @@ waktu respons, bukan koneksi backend.
 | Data utama | `LapakItem` | Daftar lapak di Beranda dan Kategori. |
 | Tugas lapak | `CommunityTask` | Tugas buatan pengguna yang dapat ditandai selesai atau dihapus. |
 | Percakapan | `ChatMessage` | Pesan, foto, lokasi, dan voice note pada simulasi chat lokal. |
+| Profil dan preferensi | `ResidentProfile`, `NotificationPreferences` | Data profil, alamat rumah, dan pilihan kategori pemberitahuan. |
+| Permintaan pesanan | `OrderRequest` | Permintaan lokal dari detail lapak yang bisa dilihat atau dibatalkan. |
 
 Repository mengatur baca/tulis data, service mengatur operasi asinkron, dan
 ViewModel menyimpan state untuk masing-masing halaman. Tugas lapak dapat dibuat
@@ -107,16 +117,17 @@ Pastikan screenshot tidak menampilkan data pribadi atau notifikasi perangkat.
 ## Pengujian
 
 Jalankan `flutter test` untuk menguji model dan serialisasi JSON, persistensi
-repository, perubahan status tugas, serta alur widget halaman utama, percakapan,
-dan pembuatan tugas lapak.
+repository, perubahan status tugas, pengaturan profil, preferensi notifikasi,
+serta alur pembuatan dan pembatalan permintaan pesanan.
 
 **Hasil pemeriksaan terbaru:** `flutter analyze` bersih; `flutter test`
-meluluskan 45 test; `flutter build web` berhasil.
+meluluskan 56 test; `flutter build web` berhasil.
 
 ## Batasan prototipe
 
-Lapak, favorit, dan tugas disimpan pada perangkat yang sama. Pesan hanya
-disimulasikan di layar percakapan dan tidak tersimpan atau terkirim ke penjual.
-Belum tersedia akun, transaksi, notifikasi jarak jauh, sinkronisasi, atau API.
-Penyimpanan lokal dapat diganti atau dilengkapi repository berbasis database/API
-saat backend tersedia.
+Lapak, favorit, tugas, profil, preferensi notifikasi, dan permintaan pesanan
+disimpan pada perangkat yang sama. Pesan hanya disimulasikan di layar percakapan
+dan tidak terkirim ke penjual. Permintaan pesanan belum dikonfirmasi penjual;
+belum ada checkout atau pemrosesan pembayaran. Belum tersedia akun, notifikasi
+jarak jauh, sinkronisasi, atau API. Penyimpanan lokal dapat diganti atau
+dilengkapi repository berbasis database/API saat backend tersedia.

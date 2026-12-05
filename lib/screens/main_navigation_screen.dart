@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../data/order_history_repository.dart';
+import '../data/profile_repository.dart';
 import '../models/lapak_model.dart';
 import '../viewmodels/main_navigation_view_model.dart';
 import 'about_app_screen.dart';
@@ -17,6 +19,7 @@ import 'lapak_form_screen.dart';
 import 'marketplace_screen.dart';
 import 'my_listings_screen.dart';
 import 'notifications_screen.dart';
+import 'order_history_screen.dart';
 import 'profile_screen.dart';
 import 'search_listings_screen.dart';
 
@@ -271,7 +274,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         onOpenMyListings: () => _openMyListings(items),
         onOpenFavorites: () => _openFavorites(items),
         onOpenNotifications: () => _openNotifications(items),
+        onOpenOrderHistory: () => _openInformationPage(
+          OrderHistoryScreen(
+            repository: context.read<OrderHistoryRepository>(),
+          ),
+        ),
         onAvailabilityChanged: _setLapakAvailability,
+        profileRepository: context.read<ProfileRepository>(),
         onOpenHelp: () => _openInformationPage(const HelpCenterScreen()),
         onOpenGuidelines: () =>
             _openInformationPage(const CommunityGuidelinesScreen()),

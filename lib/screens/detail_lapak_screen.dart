@@ -4,8 +4,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../data/order_history_repository.dart';
+import '../data/profile_repository.dart';
 import '../models/lapak_model.dart';
 import '../viewmodels/favorite_listings_view_model.dart';
+import 'order_history_screen.dart';
 import 'chat_screen.dart';
 
 class DetailLapakScreen extends StatefulWidget {
@@ -61,6 +64,29 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
     Clipboard.setData(ClipboardData(text: item.noHp));
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Nomor telepon disalin.')));
+  }
+
+  Future<void> _createOrder() async {
+    final created = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => CreateOrderScreen(
+          item: item,
+          profileRepository: context.read<ProfileRepository>(),
+          orderRepository: context.read<OrderHistoryRepository>(),
+        ),
+      ),
+    );
+    if (created == true && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Permintaan tersimpan di Riwayat pesanan. Penjual belum menerima pemberitahuan.',
+            ),
+          ),
+        );
+    }
   }
 
   @override
@@ -417,6 +443,25 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                   label: const Text('Chat penjual'),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('create-order-button'),
+                  onPressed: item.isBuka ? _createOrder : null,
+                  icon: const Icon(Icons.receipt_long_outlined, size: 18),
+                  label: const Text('Buat pesanan'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(50),
+                    foregroundColor: colors.primary,
+                    side: BorderSide(
+                      color: colors.primary.withValues(alpha: 0.4),
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),

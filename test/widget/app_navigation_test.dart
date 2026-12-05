@@ -3,7 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lapak_warga/app/lapak_warga_app.dart';
 import 'package:lapak_warga/data/favorite_listings_repository.dart';
 import 'package:lapak_warga/data/lapak_seed_data.dart';
+import 'package:lapak_warga/data/order_history_repository.dart';
+import 'package:lapak_warga/data/profile_repository.dart';
 import 'package:lapak_warga/data/repositories/lapak_repository.dart';
+import 'package:lapak_warga/domain/models/order_request.dart';
 import 'package:lapak_warga/ui/shell/app_shell.dart';
 import 'package:lapak_warga/services/lapak_service.dart';
 import 'package:lapak_warga/viewmodels/main_navigation_view_model.dart';
@@ -86,6 +89,168 @@ void main() {
     expect(ownedListing.isBuka, isFalse);
     expect(find.text('Semua lapak sedang tutup'), findsOneWidget);
   });
+
+  testWidgets('Resident can edit profile and home address', (
+    WidgetTester tester,
+  ) async {
+    final store = InMemoryLapakStore();
+    await tester.pumpWidget(
+      LapakWargaApp(
+        lapakStore: store,
+        lapakRepository: InMemoryLapakRepository(),
+        serviceResponseDelay: Duration.zero,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('navigation-profile')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('edit-profile-button')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('profile-name-input')),
+      'Siti Aminah',
+    );
+    await tester.enterText(
+      find.byKey(const Key('profile-phone-input')),
+      '081234567890',
+    );
+    await tester.tap(find.byKey(const Key('save-profile-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Siti Aminah'), findsOneWidget);
+
+    final addressMenu = find.byKey(const ValueKey('profile-menu-Alamat rumah'));
+    await tester.scrollUntilVisible(
+      addressMenu,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(addressMenu);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('profile-address-input')),
+      'Jl. Melati No. 8, RT 02/RW 05',
+    );
+    await tester.tap(find.byKey(const Key('save-profile-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jl. Melati No. 8, RT 02/RW 05'), findsOneWidget);
+  });
+
+  testWidgets('Notification preferences can be changed and persisted', (
+    WidgetTester tester,
+  ) async {
+    final store = InMemoryLapakStore();
+    await tester.pumpWidget(
+      LapakWargaApp(
+        lapakStore: store,
+        lapakRepository: InMemoryLapakRepository(),
+        serviceResponseDelay: Duration.zero,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('navigation-profile')));
+    await tester.pumpAndSettle();
+
+    final notificationMenu = find.byKey(
+      const ValueKey('profile-menu-Pengaturan notifikasi'),
+    );
+    await tester.scrollUntilVisible(
+      notificationMenu,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(notificationMenu);
+    await tester.pumpAndSettle();
+
+    final orderSwitch = find.byType(SwitchListTile).first;
+    expect(tester.widget<SwitchListTile>(orderSwitch).value, isTrue);
+    await tester.tap(orderSwitch);
+    await tester.pumpAndSettle();
+
+    final preferences = await LocalProfileRepository(store: store)
+        .loadNotificationPreferences();
+    expect(preferences.orderUpdates, isFalse);
+    expect(
+      find.textContaining('Notifikasi push belum tersedia'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+    'Resident can create and cancel an order request from a listing',
+    (WidgetTester tester) async {
+      final store = InMemoryLapakStore();
+      final orderRepository = LocalOrderHistoryRepository(store: store);
+      await tester.pumpWidget(
+        LapakWargaApp(
+          lapakStore: store,
+          lapakRepository: InMemoryLapakRepository(),
+          serviceResponseDelay: Duration.zero,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Lapak').last);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('listing-category-Jasa Tukang')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bengkel Motor Mas Budi').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('create-order-button')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const Key('order-buyer-phone')),
+        '081234567890',
+      );
+      await tester.enterText(
+        find.byKey(const Key('order-address')),
+        'Jl. Melati No. 8',
+      );
+      await tester.tap(find.byKey(const Key('submit-order-button')));
+      await tester.pumpAndSettle();
+      expect(
+        (await orderRepository.load()).single.listingTitle,
+        'Bengkel Motor Mas Budi',
+      );
+
+      await tester.tap(find.byTooltip('Kembali'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('navigation-profile')));
+      await tester.pumpAndSettle();
+      final historyMenu = find.byKey(
+        const ValueKey('profile-menu-Riwayat pesanan'),
+      );
+      await tester.scrollUntilVisible(
+        historyMenu,
+        200,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('profile-list')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.ensureVisible(historyMenu);
+      await tester.pumpAndSettle();
+      await tester.tap(historyMenu);
+      await tester.pumpAndSettle();
+      expect(find.text('Bengkel Motor Mas Budi'), findsOneWidget);
+      expect(find.text('Menunggu konfirmasi'), findsOneWidget);
+
+      final request = (await orderRepository.load()).single;
+      await tester.tap(find.byKey(ValueKey('cancel-order-${request.id}')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Batalkan'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dibatalkan'), findsOneWidget);
+      expect(
+        (await orderRepository.load()).single.status,
+        OrderRequestStatus.cancelled,
+      );
+    },
+  );
 
   testWidgets('Messages tab opens a local conversation with a seller', (
     WidgetTester tester,

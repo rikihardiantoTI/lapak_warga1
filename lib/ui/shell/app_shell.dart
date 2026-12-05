@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/repositories/community_task_repository.dart';
+import '../../data/order_history_repository.dart';
+import '../../data/profile_repository.dart';
 import '../../domain/models/lapak_item.dart';
 import '../../screens/about_app_screen.dart';
 import '../../screens/chat_list_screen.dart';
@@ -13,6 +15,7 @@ import '../../screens/help_center_screen.dart';
 import '../../screens/lapak_form_screen.dart';
 import '../../screens/my_listings_screen.dart';
 import '../../screens/notifications_screen.dart';
+import '../../screens/order_history_screen.dart';
 import '../../screens/profile_screen.dart';
 import '../../screens/search_listings_screen.dart';
 import '../../viewmodels/main_navigation_view_model.dart';
@@ -139,6 +142,12 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  void _openOrderHistory() {
+    _openPage(
+      OrderHistoryScreen(repository: context.read<OrderHistoryRepository>()),
+    );
+  }
+
   void _openMyListings() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -258,7 +267,9 @@ class _AppShellState extends State<AppShell> {
             onOpenMyListings: _openMyListings,
             onOpenFavorites: _openFavorites,
             onOpenNotifications: _openNotifications,
+            onOpenOrderHistory: _openOrderHistory,
             onAvailabilityChanged: _setLapakAvailability,
+            profileRepository: context.read<ProfileRepository>(),
             onOpenHelp: () => _openPage(const HelpCenterScreen()),
             onOpenGuidelines: () =>
                 _openPage(const CommunityGuidelinesScreen()),

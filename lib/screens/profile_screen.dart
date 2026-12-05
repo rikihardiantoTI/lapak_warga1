@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../data/profile_repository.dart';
+import '../domain/models/resident_profile.dart';
+import 'profile_settings_screens.dart';
+
 const _profileInk = Color(0xFF07142B);
 const _profilePrimary = Color(0xFF005FA3);
 const _profileSecondary = Color(0xFF3B9AE8);
@@ -13,10 +17,12 @@ class ProfileScreen extends StatefulWidget {
   final VoidCallback onOpenMyListings;
   final VoidCallback onOpenFavorites;
   final VoidCallback onOpenNotifications;
+  final VoidCallback onOpenOrderHistory;
   final VoidCallback onOpenHelp;
   final VoidCallback onOpenGuidelines;
   final VoidCallback onOpenAbout;
   final Future<bool> Function(bool) onAvailabilityChanged;
+  final ProfileRepository profileRepository;
   final int listingCount;
   final int openListingCount;
 
@@ -26,10 +32,12 @@ class ProfileScreen extends StatefulWidget {
     required this.onOpenMyListings,
     required this.onOpenFavorites,
     required this.onOpenNotifications,
+    required this.onOpenOrderHistory,
     required this.onOpenHelp,
     required this.onOpenGuidelines,
     required this.onOpenAbout,
     required this.onAvailabilityChanged,
+    required this.profileRepository,
     required this.listingCount,
     required this.openListingCount,
   });
@@ -41,11 +49,14 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   late bool _acceptingOrders;
   bool _isUpdatingAvailability = false;
+  bool _isLoadingProfile = true;
+  ResidentProfile _profile = const ResidentProfile();
 
   @override
   void initState() {
     super.initState();
     _acceptingOrders = _allListingsAreOpen;
+    _loadProfile();
   }
 
   @override
@@ -58,8 +69,50 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   bool get _allListingsAreOpen =>
-      widget.listingCount > 0 &&
-      widget.openListingCount == widget.listingCount;
+      widget.listingCount > 0 && widget.openListingCount == widget.listingCount;
+
+  Future<void> _loadProfile() async {
+    try {
+      final profile = await widget.profileRepository.loadProfile();
+      if (mounted) {
+        setState(() {
+          _profile = profile;
+          _isLoadingProfile = false;
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _isLoadingProfile = false);
+        _showMessage('Profil gagal dimuat: $error');
+      }
+    }
+  }
+
+  Future<void> _openProfileEditor({bool addressOnly = false}) async {
+    final updated = await Navigator.of(context).push<ResidentProfile>(
+      MaterialPageRoute(
+        builder: (_) => ProfileEditScreen(
+          profile: _profile,
+          repository: widget.profileRepository,
+          addressOnly: addressOnly,
+        ),
+      ),
+    );
+    if (updated != null && mounted) setState(() => _profile = updated);
+  }
+
+  Future<void> _openNotificationSettings() => Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      builder: (_) =>
+          NotificationSettingsScreen(repository: widget.profileRepository),
+    ),
+  );
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -82,13 +135,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 18),
           _IdentityCard(
+            name: _profile.name,
             listingCount: widget.listingCount,
             openListingCount: widget.openListingCount,
-            onEdit: () => _showInfo(
-              context,
-              'Edit profil belum tersedia karena akun belum terhubung. '
-              'Informasi pemilik dapat disesuaikan saat membuat atau mengedit lapak.',
-            ),
+            onEdit: _isLoadingProfile ? null : () => _openProfileEditor(),
           ),
           const SizedBox(height: 14),
           _AvailabilityCard(
@@ -125,12 +175,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _ProfileMenuItem(
                 icon: Icons.receipt_long_rounded,
                 title: 'Riwayat pesanan',
-                subtitle: 'Belum tersedia pada versi demo lokal',
+                subtitle: 'Lihat permintaan pesanan yang tersimpan',
                 isLast: true,
-                onTap: () => _showInfo(
-                  context,
-                  'Riwayat pesanan belum tersedia pada versi demo lokal.',
-                ),
+                onTap: widget.onOpenOrderHistory,
               ),
             ],
           ),
@@ -142,20 +189,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _ProfileMenuItem(
                 icon: Icons.home_rounded,
                 title: 'Alamat rumah',
-                subtitle: 'Belum diatur pada profil demo',
-                onTap: () => _showInfo(
-                  context,
-                  'Alamat rumah belum disimpan pada profil demo ini.',
-                ),
+                subtitle: _isLoadingProfile
+                    ? 'Memuat alamat...'
+                    : _profile.address.isEmpty
+                    ? 'Tambahkan alamat rumah'
+                    : _profile.address,
+                onTap: _isLoadingProfile
+                    ? null
+                    : () => _openProfileEditor(addressOnly: true),
               ),
               _ProfileMenuItem(
                 icon: Icons.notifications_active_rounded,
                 title: 'Pengaturan notifikasi',
-                subtitle: 'Atur pengingat dan pemberitahuan',
-                onTap: () => _showInfo(
-                  context,
-                  'Pengaturan notifikasi belum tersedia di versi demo ini.',
-                ),
+                subtitle: 'Atur jenis pemberitahuan yang diinginkan',
+                onTap: _openNotificationSettings,
               ),
               _ProfileMenuItem(
                 icon: Icons.groups_rounded,
@@ -207,21 +254,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _isUpdatingAvailability = false;
     });
   }
-
-  void _showInfo(BuildContext context, String message) {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Mengerti'),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _ProfileHeader extends StatelessWidget {
@@ -244,7 +276,10 @@ class _ProfileHeader extends StatelessWidget {
           colors: [Colors.white, Color(0xFFDFEEFA), Color(0xFFA8D5FA)],
         ),
         border: Border(
-          bottom: BorderSide(color: _profilePrimary.withValues(alpha: 0.7), width: 2),
+          bottom: BorderSide(
+            color: _profilePrimary.withValues(alpha: 0.7),
+            width: 2,
+          ),
         ),
         borderRadius: BorderRadius.circular(13),
         boxShadow: const [
@@ -348,14 +383,16 @@ class _HeaderAction extends StatelessWidget {
 
 class _IdentityCard extends StatelessWidget {
   const _IdentityCard({
+    required this.name,
     required this.listingCount,
     required this.openListingCount,
     required this.onEdit,
   });
 
+  final String name;
   final int listingCount;
   final int openListingCount;
-  final VoidCallback onEdit;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -412,7 +449,7 @@ class _IdentityCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Budi Santoso',
+                        name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.spaceGrotesk(
@@ -425,10 +462,7 @@ class _IdentityCard extends StatelessWidget {
                       const SizedBox(height: 5),
                       const Text(
                         'Pemilik lapak lokal',
-                        style: TextStyle(
-                          color: _profileMuted,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: _profileMuted, fontSize: 12),
                       ),
                       const SizedBox(height: 7),
                       Container(
@@ -723,7 +757,7 @@ class _ProfileMenuItem extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final int? badge;
   final bool isLast;
 
@@ -799,7 +833,12 @@ class _ProfileMenuItem extends StatelessWidget {
           ),
         ),
         if (!isLast)
-          const Divider(height: 1, indent: 58, endIndent: 12, color: _profileOutline),
+          const Divider(
+            height: 1,
+            indent: 58,
+            endIndent: 12,
+            color: _profileOutline,
+          ),
       ],
     );
   }
