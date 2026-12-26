@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../domain/models/lapak_item.dart';
+import '../../viewmodels/favorite_listings_view_model.dart';
+import '../../widgets/animated_entrance.dart';
 import '../../widgets/lapak_card.dart';
+import '../../widgets/lapak_sort.dart';
+import '../../widgets/pressable_scale.dart';
 import 'listing_categories_view_model.dart';
 
 const _listingsInk = Color(0xFF102641);
@@ -22,6 +26,7 @@ class ListingCategoriesScreen extends StatefulWidget {
 
 class _ListingCategoriesScreenState extends State<ListingCategoriesScreen> {
   late final TextEditingController _searchController;
+  LapakSort _sort = LapakSort.rekomendasi;
 
   @override
   void initState() {
@@ -74,7 +79,7 @@ class _ListingCategoriesScreenState extends State<ListingCategoriesScreen> {
           );
         }
 
-        final visibleListings = viewModel.listings;
+        final visibleListings = sortLapak(viewModel.listings, _sort);
         final visibleOpenCount = visibleListings
             .where((item) => item.isBuka)
             .length;
@@ -93,6 +98,7 @@ class _ListingCategoriesScreenState extends State<ListingCategoriesScreen> {
               _buildSearchField(viewModel),
               _buildCategoryFilters(viewModel),
               _buildAvailabilityFilters(viewModel),
+              _buildSortChips(),
               Expanded(
                 child: visibleListings.isEmpty
                     ? _buildEmptyState(viewModel)
@@ -100,7 +106,7 @@ class _ListingCategoriesScreenState extends State<ListingCategoriesScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 2, 20, 9),
+                            padding: const EdgeInsets.fromLTRB(20, 0, 20, 5),
                             child: Row(
                               children: [
                                 Expanded(
@@ -136,17 +142,51 @@ class _ListingCategoriesScreenState extends State<ListingCategoriesScreen> {
                             ),
                           ),
                           Expanded(
-                            child: ListView.builder(
-                              key: const Key('listing-results'),
-                              padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
-                              itemCount: visibleListings.length,
-                              itemBuilder: (context, index) {
-                                final item = visibleListings[index];
-                                return LapakCard(
-                                  item: item,
-                                  onTap: () => widget.onOpenDetail(item),
-                                );
-                              },
+                            child: RefreshIndicator(
+                              onRefresh: viewModel.load,
+                              child: SingleChildScrollView(
+                                key: const Key('listing-results'),
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  2,
+                                  16,
+                                  24,
+                                ),
+                                child: Column(
+                                  children: [
+                                    for (
+                                      var index = 0;
+                                      index < visibleListings.length;
+                                      index++
+                                    )
+                                      Builder(
+                                        builder: (context) {
+                                          final item = visibleListings[index];
+                                          final favorites = context
+                                              .watch<
+                                                FavoriteListingsViewModel
+                                              >();
+                                          return AnimatedEntrance(
+                                            index: index,
+                                            child: PressableScale(
+                                              child: LapakCard(
+                                                item: item,
+                                                isFavorite: favorites.contains(
+                                                  item.id,
+                                                ),
+                                                onFavoriteTap: () =>
+                                                    favorites.toggle(item.id),
+                                                onTap: () =>
+                                                    widget.onOpenDetail(item),
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -161,9 +201,9 @@ class _ListingCategoriesScreenState extends State<ListingCategoriesScreen> {
 
   Widget _buildHeader(ListingCategoriesViewModel viewModel) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
@@ -228,7 +268,7 @@ class _ListingCategoriesScreenState extends State<ListingCategoriesScreen> {
 
   Widget _buildSearchField(ListingCategoriesViewModel viewModel) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
@@ -267,7 +307,7 @@ class _ListingCategoriesScreenState extends State<ListingCategoriesScreen> {
                     icon: const Icon(Icons.close_rounded, size: 19),
                   ),
             border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(vertical: 15),
+            contentPadding: const EdgeInsets.symmetric(vertical: 11),
           ),
         ),
       ),
@@ -276,7 +316,7 @@ class _ListingCategoriesScreenState extends State<ListingCategoriesScreen> {
 
   Widget _buildCategoryFilters(ListingCategoriesViewModel viewModel) {
     return SizedBox(
-      height: 45,
+      height: 34,
       child: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         scrollDirection: Axis.horizontal,
@@ -322,10 +362,11 @@ class _ListingCategoriesScreenState extends State<ListingCategoriesScreen> {
 
   Widget _buildAvailabilityFilters(ListingCategoriesViewModel viewModel) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 2, 16, 9),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
       child: Row(
         children: [
           FilterChip(
+            visualDensity: VisualDensity.compact,
             key: const Key('listing-open-only-filter'),
             selected: viewModel.openOnly,
             onSelected: viewModel.setOpenOnly,
@@ -378,6 +419,44 @@ class _ListingCategoriesScreenState extends State<ListingCategoriesScreen> {
     );
   }
 
+  Widget _buildSortChips() {
+    return SizedBox(
+      height: 32,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        scrollDirection: Axis.horizontal,
+        itemCount: LapakSort.values.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final sort = LapakSort.values[index];
+          final selected = sort == _sort;
+          return PressableScale(
+            child: ChoiceChip(
+              key: ValueKey('listing-sort-${sort.name}'),
+              label: Text(sort.label),
+              selected: selected,
+              showCheckmark: false,
+              onSelected: (_) => setState(() => _sort = sort),
+              selectedColor: _listingsBlue,
+              backgroundColor: Colors.white.withValues(alpha: 0.75),
+              side: BorderSide(
+                color: selected ? _listingsBlue : const Color(0xFFD3E1EE),
+              ),
+              labelStyle: TextStyle(
+                color: selected ? Colors.white : _listingsMuted,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _buildEmptyState(ListingCategoriesViewModel viewModel) {
     final hasSearch = viewModel.searchQuery.isNotEmpty;
     final title = hasSearch ? 'Lapak tidak ditemukan' : 'Belum ada lapak';
@@ -397,8 +476,8 @@ class _ListingCategoriesScreenState extends State<ListingCategoriesScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 52,
-              height: 52,
+              width: 76,
+              height: 76,
               decoration: const BoxDecoration(
                 color: Color(0xFFDCEBFA),
                 shape: BoxShape.circle,
@@ -406,10 +485,10 @@ class _ListingCategoriesScreenState extends State<ListingCategoriesScreen> {
               child: const Icon(
                 Icons.search_off_rounded,
                 color: _listingsBlue,
-                size: 27,
+                size: 40,
               ),
             ),
-            const SizedBox(height: 9),
+            const SizedBox(height: 12),
             Text(
               title,
               style: const TextStyle(
@@ -428,6 +507,19 @@ class _ListingCategoriesScreenState extends State<ListingCategoriesScreen> {
                 height: 1.4,
               ),
             ),
+            if (viewModel.hasActiveFilters ||
+                _sort != LapakSort.rekomendasi) ...[
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () {
+                  _searchController.clear();
+                  viewModel.clearFilters();
+                  setState(() => _sort = LapakSort.rekomendasi);
+                },
+                icon: const Icon(Icons.filter_alt_off_rounded, size: 18),
+                label: const Text('Reset filter'),
+              ),
+            ],
           ],
         ),
       ),
