@@ -35,6 +35,53 @@ abstract final class AppTheme {
       indicatorColor: Color(0xFFDFEEFA),
       elevation: 0,
     ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: _FadeSlidePageTransitionsBuilder(),
+        TargetPlatform.iOS: _FadeSlidePageTransitionsBuilder(),
+        TargetPlatform.macOS: _FadeSlidePageTransitionsBuilder(),
+        TargetPlatform.windows: _FadeSlidePageTransitionsBuilder(),
+        TargetPlatform.linux: _FadeSlidePageTransitionsBuilder(),
+      },
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: _primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: Colors.white,
+      selectedColor: const Color(0xFFDFEEFA),
+      disabledColor: const Color(0xFFE4EEF7),
+      side: const BorderSide(color: _outlineVariant),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      labelStyle: const TextStyle(
+        color: _ink,
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+      ),
+      secondaryLabelStyle: const TextStyle(
+        color: _primary,
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    ),
+    cardTheme: CardThemeData(
+      color: Colors.white,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFFD9E8F4)),
+      ),
+      clipBehavior: Clip.antiAlias,
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: _surface,
@@ -53,4 +100,35 @@ abstract final class AppTheme {
       ),
     ),
   );
+}
+
+/// Transisi halaman fade + slide halus dari kanan bawah, konsisten
+/// di Android dan iOS.
+class _FadeSlidePageTransitionsBuilder extends PageTransitionsBuilder {
+  const _FadeSlidePageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0.06, 0.03),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      ),
+    );
+  }
 }
