@@ -19,6 +19,7 @@ import '../../screens/order_history_screen.dart';
 import '../../screens/profile_screen.dart';
 import '../../screens/search_listings_screen.dart';
 import '../../viewmodels/main_navigation_view_model.dart';
+import '../../widgets/pulse_scale.dart';
 import '../home/home_screen.dart';
 import '../home/home_view_model.dart';
 import '../listings/listing_categories_screen.dart';
@@ -286,13 +287,17 @@ class _AppShellState extends State<AppShell> {
           child: IndexedStack(
             index: _selectedIndex,
             children: [
-              pages.first,
-              for (final page in pages.skip(1))
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 448),
-                    child: SizedBox.expand(child: page),
-                  ),
+              for (var i = 0; i < pages.length; i++)
+                _AnimatedTabPage(
+                  isActive: i == _selectedIndex,
+                  child: i == 0
+                      ? pages[i]
+                      : Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 448),
+                            child: SizedBox.expand(child: pages[i]),
+                          ),
+                        ),
                 ),
             ],
           ),
@@ -359,17 +364,21 @@ class _AppShellState extends State<AppShell> {
                       NavigationDestination(
                         key: const ValueKey('navigation-tasks'),
                         icon: Consumer<CommunityTaskRepository>(
-                          builder: (context, repository, _) => Badge(
-                            isLabelVisible: repository.incompleteCount > 0,
-                            label: Text('${repository.incompleteCount}'),
-                            child: const Icon(Icons.checklist_outlined),
+                          builder: (context, repository, _) => PulseScale(
+                            child: Badge(
+                              isLabelVisible: repository.incompleteCount > 0,
+                              label: Text('${repository.incompleteCount}'),
+                              child: const Icon(Icons.checklist_outlined),
+                            ),
                           ),
                         ),
                         selectedIcon: Consumer<CommunityTaskRepository>(
-                          builder: (context, repository, _) => Badge(
-                            isLabelVisible: repository.incompleteCount > 0,
-                            label: Text('${repository.incompleteCount}'),
-                            child: const Icon(Icons.checklist_rounded),
+                          builder: (context, repository, _) => PulseScale(
+                            child: Badge(
+                              isLabelVisible: repository.incompleteCount > 0,
+                              label: Text('${repository.incompleteCount}'),
+                              child: const Icon(Icons.checklist_rounded),
+                            ),
                           ),
                         ),
                         label: 'Tugas',
@@ -387,6 +396,30 @@ class _AppShellState extends State<AppShell> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Membungkus halaman tab di IndexedStack dengan fade + slide halus saat
+/// menjadi aktif, tanpa membuang state halaman.
+class _AnimatedTabPage extends StatelessWidget {
+  const _AnimatedTabPage({required this.isActive, required this.child});
+
+  final bool isActive;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedOpacity(
+      opacity: isActive ? 1 : 0,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+      child: AnimatedSlide(
+        offset: isActive ? Offset.zero : const Offset(0.03, 0.015),
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+        child: child,
       ),
     );
   }
