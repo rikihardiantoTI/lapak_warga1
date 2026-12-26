@@ -291,7 +291,25 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: IndexedStack(index: _viewModel.selectedIndex, children: pages),
+        child: IndexedStack(
+          index: _viewModel.selectedIndex,
+          children: [
+            for (var i = 0; i < pages.length; i++)
+              AnimatedOpacity(
+                opacity: i == _viewModel.selectedIndex ? 1 : 0,
+                duration: const Duration(milliseconds: 320),
+                curve: Curves.easeOutCubic,
+                child: AnimatedSlide(
+                  offset: i == _viewModel.selectedIndex
+                      ? Offset.zero
+                      : const Offset(0.03, 0.015),
+                  duration: const Duration(milliseconds: 320),
+                  curve: Curves.easeOutCubic,
+                  child: pages[i],
+                ),
+              ),
+          ],
+        ),
       ),
       floatingActionButton: _viewModel.selectedIndex < 2
           ? FloatingActionButton.extended(
