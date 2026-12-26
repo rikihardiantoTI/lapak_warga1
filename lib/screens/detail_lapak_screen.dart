@@ -21,7 +21,16 @@ class DetailLapakScreen extends StatefulWidget {
 }
 
 class _DetailLapakScreenState extends State<DetailLapakScreen> {
+  final PageController _photoController = PageController();
+  int _photoIndex = 0;
+
   LapakItem get item => widget.item;
+
+  @override
+  void dispose() {
+    _photoController.dispose();
+    super.dispose();
+  }
 
   Future<void> _toggleFavorite() async {
     final viewModel = context.read<FavoriteListingsViewModel>();
@@ -121,12 +130,25 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                 onPressed: _toggleFavorite,
                 icon: CircleAvatar(
                   backgroundColor: const Color(0xB3000000),
-                  child: Icon(
-                    isFavorite
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    color: isFavorite ? const Color(0xFFFF8B80) : Colors.white,
-                    size: 20,
+                  child: AnimatedScale(
+                    scale: isFavorite ? 1.2 : 1,
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutBack,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      transitionBuilder: (child, animation) =>
+                          ScaleTransition(scale: animation, child: child),
+                      child: Icon(
+                        isFavorite
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        key: ValueKey(isFavorite),
+                        color: isFavorite
+                            ? const Color(0xFFFF8B80)
+                            : Colors.white,
+                        size: 20,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -406,69 +428,81 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            border: Border(top: BorderSide(color: Color(0xFFE9EFED))),
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                height: 50,
-                width: 52,
-                child: OutlinedButton(
-                  onPressed: _callOwner,
-                  style: OutlinedButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    foregroundColor: colors.primary,
-                    side: const BorderSide(color: Color(0xFFDCE7E4)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+      bottomNavigationBar: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 480),
+        curve: Curves.easeOutCubic,
+        builder: (context, value, child) => Transform.translate(
+          offset: Offset(0, 64 * (1 - value)),
+          child: Opacity(opacity: value, child: child),
+        ),
+        child: SafeArea(
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              border: Border(top: BorderSide(color: Color(0xFFE9EFED))),
+            ),
+            child: Row(
+              children: [
+                SizedBox(
+                  height: 50,
+                  width: 52,
+                  child: OutlinedButton(
+                    onPressed: _callOwner,
+                    style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      foregroundColor: colors.primary,
+                      side: const BorderSide(color: Color(0xFFDCE7E4)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
-                  ),
-                  child: const Icon(Icons.call_outlined),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ChatScreen(lapak: item),
-                    ),
-                  ),
-                  icon: const Icon(Icons.chat_bubble_outline_rounded, size: 19),
-                  label: const Text('Chat penjual'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(50),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+                    child: const Icon(Icons.call_outlined),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton.icon(
-                  key: const Key('create-order-button'),
-                  onPressed: item.isBuka ? _createOrder : null,
-                  icon: const Icon(Icons.receipt_long_outlined, size: 18),
-                  label: const Text('Buat pesanan'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(50),
-                    foregroundColor: colors.primary,
-                    side: BorderSide(
-                      color: colors.primary.withValues(alpha: 0.4),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ChatScreen(lapak: item),
+                      ),
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                    icon: const Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      size: 19,
+                    ),
+                    label: const Text('Chat penjual'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const Key('create-order-button'),
+                    onPressed: item.isBuka ? _createOrder : null,
+                    icon: const Icon(Icons.receipt_long_outlined, size: 18),
+                    label: const Text('Buat pesanan'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(50),
+                      foregroundColor: colors.primary,
+                      side: BorderSide(
+                        color: colors.primary.withValues(alpha: 0.4),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -476,11 +510,62 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
   }
 
   Widget _heroImage() {
-    if (item.fotoUrls.isEmpty) return _imageFallback();
-    return Image.network(
-      item.fotoUrls.first,
-      fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => _imageFallback(),
+    if (item.fotoUrls.isEmpty) {
+      return Hero(tag: 'lapak-photo-${item.id}', child: _imageFallback());
+    }
+    if (item.fotoUrls.length == 1) {
+      return Hero(
+        tag: 'lapak-photo-${item.id}',
+        child: Image.network(
+          item.fotoUrls.first,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => _imageFallback(),
+        ),
+      );
+    }
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        PageView.builder(
+          controller: _photoController,
+          itemCount: item.fotoUrls.length,
+          onPageChanged: (index) => setState(() => _photoIndex = index),
+          itemBuilder: (context, index) {
+            final image = Image.network(
+              item.fotoUrls[index],
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => _imageFallback(),
+            );
+            return index == 0
+                ? Hero(tag: 'lapak-photo-${item.id}', child: image)
+                : image;
+          },
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 14,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < item.fotoUrls.length; i++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOutCubic,
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: i == _photoIndex ? 20 : 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: i == _photoIndex
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
