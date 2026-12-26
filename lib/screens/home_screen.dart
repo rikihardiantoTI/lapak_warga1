@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../models/lapak_model.dart';
+import '../widgets/animated_entrance.dart';
 import '../widgets/lapak_card.dart';
+import '../widgets/pressable_scale.dart';
+import '../widgets/promo_carousel.dart';
 import 'detail_lapak_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -62,6 +65,16 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Column(
         children: [
+          // Banner promo beranimasi
+          AnimatedEntrance(
+            index: 0,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+              child: PromoCarousel(
+                onExploreTap: () => setState(() => _selectedCategory = 'Semua'),
+              ),
+            ),
+          ),
           // Search Bar
           Container(
             color: const Color(0xFF0D9488),
@@ -98,17 +111,19 @@ class _HomeScreenState extends State<HomeScreen> {
               itemBuilder: (context, index) {
                 final cat = _categories[index];
                 final isSelected = _selectedCategory == cat;
-                return ChoiceChip(
-                  label: Text(cat),
-                  selected: isSelected,
-                  onSelected: (_) => setState(() => _selectedCategory = cat),
-                  selectedColor: const Color(0xFF0D9488),
-                  labelStyle: TextStyle(
-                    color: isSelected ? Colors.white : Colors.black87,
-                    fontWeight: isSelected
-                        ? FontWeight.w600
-                        : FontWeight.normal,
-                    fontSize: 13,
+                return PressableScale(
+                  child: ChoiceChip(
+                    label: Text(cat),
+                    selected: isSelected,
+                    onSelected: (_) => setState(() => _selectedCategory = cat),
+                    selectedColor: const Color(0xFF0D9488),
+                    labelStyle: TextStyle(
+                      color: isSelected ? Colors.white : Colors.black87,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.normal,
+                      fontSize: 13,
+                    ),
                   ),
                 );
               },
@@ -122,16 +137,21 @@ class _HomeScreenState extends State<HomeScreen> {
               itemCount: _filteredLapak.length,
               itemBuilder: (context, index) {
                 final item = _filteredLapak[index];
-                return LapakCard(
-                  item: item,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => DetailLapakScreen(item: item),
-                      ),
-                    );
-                  },
+                return AnimatedEntrance(
+                  index: index + 1,
+                  child: PressableScale(
+                    child: LapakCard(
+                      item: item,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => DetailLapakScreen(item: item),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 );
               },
             ),
