@@ -6,8 +6,22 @@ import '../models/lapak_model.dart';
 class LapakCard extends StatelessWidget {
   final LapakItem item;
   final VoidCallback onTap;
+  final bool? isFavorite;
+  final VoidCallback? onFavoriteTap;
 
-  const LapakCard({super.key, required this.item, required this.onTap});
+  /// Akhiran tag Hero agar unik bila lapak yang sama tampil di dua tab
+  /// sekaligus (IndexedStack). Kosong = tag standar yang cocok dengan
+  /// halaman detail.
+  final String heroTagSuffix;
+
+  const LapakCard({
+    super.key,
+    required this.item,
+    required this.onTap,
+    this.isFavorite,
+    this.onFavoriteTap,
+    this.heroTagSuffix = '',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -28,19 +42,35 @@ class LapakCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(13),
-                child: SizedBox(
-                  width: 104,
-                  height: 112,
-                  child: item.fotoUrls.isEmpty
-                      ? _imageFallback()
-                      : Image.network(
-                          item.fotoUrls.first,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => _imageFallback(),
-                        ),
-                ),
+              Stack(
+                children: [
+                  Hero(
+                    tag: 'lapak-photo-${item.id}$heroTagSuffix',
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(13),
+                      child: SizedBox(
+                        width: 104,
+                        height: 112,
+                        child: item.fotoUrls.isEmpty
+                            ? _imageFallback()
+                            : Image.network(
+                                item.fotoUrls.first,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => _imageFallback(),
+                              ),
+                      ),
+                    ),
+                  ),
+                  if (isFavorite != null && onFavoriteTap != null)
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: _FavoriteButton(
+                        isFavorite: isFavorite!,
+                        onTap: onFavoriteTap!,
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -68,7 +98,7 @@ class LapakCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 3),
                         Text(
-                          item.rating.toStringAsFixed(1),
+                          '${item.rating.toStringAsFixed(1)} (${item.jumlahUlasan})',
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -116,24 +146,41 @@ class LapakCard extends StatelessWidget {
                         ),
                         const Spacer(),
                         Container(
-                          width: 7,
-                          height: 7,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: item.isBuka
-                                ? const Color(0xFF1A9A71)
-                                : Colors.grey,
-                            shape: BoxShape.circle,
+                                ? const Color(0xFFE3F5EC)
+                                : const Color(0xFFEFF2F4),
+                            borderRadius: BorderRadius.circular(20),
                           ),
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          item.isBuka ? 'Buka' : 'Tutup',
-                          style: TextStyle(
-                            color: item.isBuka
-                                ? const Color(0xFF17815F)
-                                : Colors.grey.shade600,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 7,
+                                height: 7,
+                                decoration: BoxDecoration(
+                                  color: item.isBuka
+                                      ? const Color(0xFF1A9A71)
+                                      : Colors.grey,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                item.isBuka ? 'Buka' : 'Tutup',
+                                style: TextStyle(
+                                  color: item.isBuka
+                                      ? const Color(0xFF17815F)
+                                      : Colors.grey.shade700,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -162,6 +209,50 @@ class LapakCard extends StatelessWidget {
       color: const Color(0xFFE8F2EF),
       alignment: Alignment.center,
       child: const Icon(LucideIcons.store, size: 28, color: Color(0xFF0F766E)),
+    );
+  }
+}
+
+/// Tombol favorit dengan animasi pop saat status berubah.
+class _FavoriteButton extends StatelessWidget {
+  const _FavoriteButton({required this.isFavorite, required this.onTap});
+
+  final bool isFavorite;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white.withValues(alpha: 0.92),
+      shape: const CircleBorder(),
+      elevation: 1,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: AnimatedScale(
+            scale: isFavorite ? 1.18 : 1,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutBack,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              transitionBuilder: (child, animation) =>
+                  ScaleTransition(scale: animation, child: child),
+              child: Icon(
+                isFavorite
+                    ? Icons.favorite_rounded
+                    : Icons.favorite_border_rounded,
+                key: ValueKey(isFavorite),
+                size: 17,
+                color: isFavorite
+                    ? const Color(0xFFE0455A)
+                    : const Color(0xFF50615F),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
