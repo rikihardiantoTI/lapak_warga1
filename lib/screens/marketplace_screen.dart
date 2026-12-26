@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../models/lapak_model.dart';
+import '../widgets/animated_entrance.dart';
 import '../widgets/lapak_card.dart';
+import '../widgets/lapak_sort.dart';
+import '../widgets/pressable_scale.dart';
 import '../widgets/marketplace/community_sections.dart';
 import '../widgets/marketplace/featured_listings_section.dart';
 
@@ -35,8 +38,16 @@ class MarketplaceScreen extends StatefulWidget {
 
 class _MarketplaceScreenState extends State<MarketplaceScreen> {
   final GlobalKey _listingKey = GlobalKey();
+  final TextEditingController _searchController = TextEditingController();
   late String _selectedCategory;
   String _query = '';
+  LapakSort _sort = LapakSort.rekomendasi;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   List<String> get _categories => [
     'Semua',
@@ -61,7 +72,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final visibleItems = widget.items.where((item) {
+    final filteredItems = widget.items.where((item) {
       final matchesCategory =
           _selectedCategory == 'Semua' || item.kategori == _selectedCategory;
       final normalizedQuery = _query.trim().toLowerCase();
@@ -71,80 +82,96 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
           item.deskripsi.toLowerCase().contains(normalizedQuery) ||
           item.pemilik.toLowerCase().contains(normalizedQuery);
       return matchesCategory && matchesQuery;
-    }).toList()..sort((a, b) => a.jarak.compareTo(b.jarak));
+    }).toList();
+    final sortedItems = sortLapak(filteredItems, _sort);
 
-    return CustomScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      slivers: [
-        SliverToBoxAdapter(child: _constrainContent(_buildHeader(context))),
-        if (widget.showWelcome) ...[
-          SliverToBoxAdapter(
-            child: _constrainContent(
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                child: MarketplaceCommunityBanner(
-                  onExplore: () => _selectCategory('Semua'),
-                ),
-              ),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: _constrainContent(
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-                child: MarketplaceQuickCategories(
-                  selectedCategory: _selectedCategory,
-                  onSelectCategory: _selectCategory,
-                  onOpenNotifications: widget.onOpenNotifications,
-                ),
-              ),
-            ),
-          ),
-          if (visibleItems.isNotEmpty)
+    return RefreshIndicator(
+      onRefresh: () async {
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        if (mounted) setState(() {});
+      },
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          SliverToBoxAdapter(child: _constrainContent(_buildHeader(context))),
+          if (widget.showWelcome) ...[
             SliverToBoxAdapter(
               child: _constrainContent(
                 Padding(
-                  padding: const EdgeInsets.only(top: 25),
-                  child: FeaturedListingsSection(
-                    items: visibleItems.take(4).toList(),
-                    onOpenDetail: widget.onOpenDetail,
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                  child: MarketplaceCommunityBanner(
+                    onExplore: () => _selectCategory('Semua'),
+                  ),
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: _constrainContent(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                  child: MarketplaceQuickCategories(
+                    selectedCategory: _selectedCategory,
+                    onSelectCategory: _selectCategory,
+                    onOpenNotifications: widget.onOpenNotifications,
+                  ),
+                ),
+              ),
+            ),
+            if (sortedItems.isNotEmpty)
+              SliverToBoxAdapter(
+                child: _constrainContent(
+                  Padding(
+                    padding: const EdgeInsets.only(top: 25),
+                    child: FeaturedListingsSection(
+                      items: sortedItems.take(4).toList(),
+                      onOpenDetail: widget.onOpenDetail,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+          SliverToBoxAdapter(
+            child: _constrainContent(
+              KeyedSubtree(
+                key: _listingKey,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    widget.showWelcome ? 26 : 20,
+                    20,
+                    0,
+                  ),
+                  child: _buildListingHeader(context, sortedItems.length),
+                ),
+              ),
+            ),
+          ),
+          if (sortedItems.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: _emptyState(context),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              sliver: SliverList.builder(
+                itemCount: sortedItems.length,
+                itemBuilder: (context, index) => _constrainContent(
+                  AnimatedEntrance(
+                    index: index,
+                    child: PressableScale(
+                      child: LapakCard(
+                        item: sortedItems[index],
+                        onTap: () => widget.onOpenDetail(sortedItems[index]),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
         ],
-        SliverToBoxAdapter(
-          child: _constrainContent(
-            KeyedSubtree(
-              key: _listingKey,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  20,
-                  widget.showWelcome ? 26 : 20,
-                  20,
-                  0,
-                ),
-                child: _buildListingHeader(context, visibleItems.length),
-              ),
-            ),
-          ),
-        ),
-        if (visibleItems.isEmpty)
-          SliverFillRemaining(hasScrollBody: false, child: _emptyState(context))
-        else
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-            sliver: SliverList.builder(
-              itemCount: visibleItems.length,
-              itemBuilder: (context, index) => _constrainContent(
-                LapakCard(
-                  item: visibleItems[index],
-                  onTap: () => widget.onOpenDetail(visibleItems[index]),
-                ),
-              ),
-            ),
-          ),
-      ],
+      ),
     );
   }
 
@@ -272,6 +299,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
           ],
           const SizedBox(height: 17),
           TextField(
+            controller: _searchController,
             onChanged: (value) => setState(() => _query = value),
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
@@ -342,6 +370,43 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
             },
           ),
         ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 38,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: LapakSort.values.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              final sort = LapakSort.values[index];
+              final selected = sort == _sort;
+              return PressableScale(
+                child: ChoiceChip(
+                  key: ValueKey('marketplace-sort-${sort.name}'),
+                  label: Text(sort.label),
+                  selected: selected,
+                  showCheckmark: false,
+                  onSelected: (_) => setState(() => _sort = sort),
+                  selectedColor: const Color(0xFF005FA3),
+                  backgroundColor: Colors.white,
+                  labelStyle: TextStyle(
+                    color: selected ? Colors.white : const Color(0xFF50615F),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                  side: BorderSide(
+                    color: selected
+                        ? const Color(0xFF005FA3)
+                        : const Color(0xFFE5ECEA),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
       ],
     );
   }
@@ -394,7 +459,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
         children: [
           const Icon(
             Icons.search_off_rounded,
-            size: 46,
+            size: 72,
             color: Color(0xFF8A9B98),
           ),
           const SizedBox(height: 12),
@@ -408,6 +473,23 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.blueGrey.shade600, fontSize: 13),
           ),
+          if (_selectedCategory != 'Semua' ||
+              _query.isNotEmpty ||
+              _sort != LapakSort.rekomendasi) ...[
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () {
+                _searchController.clear();
+                setState(() {
+                  _selectedCategory = 'Semua';
+                  _query = '';
+                  _sort = LapakSort.rekomendasi;
+                });
+              },
+              icon: const Icon(Icons.filter_alt_off_rounded, size: 18),
+              label: const Text('Reset filter'),
+            ),
+          ],
         ],
       ),
     );
