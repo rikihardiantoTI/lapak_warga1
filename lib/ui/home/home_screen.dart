@@ -3,6 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../domain/models/lapak_item.dart';
+import '../../widgets/animated_entrance.dart';
+import '../../widgets/pressable_scale.dart';
+import '../../widgets/promo_carousel.dart';
 import 'home_view_model.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -84,9 +87,22 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     sliver: SliverMainAxisGroup(
                       slivers: [
-                        SliverToBoxAdapter(child: _greeting(context)),
+                        SliverToBoxAdapter(
+                          child: AnimatedEntrance(
+                            index: 0,
+                            child: _greeting(context),
+                          ),
+                        ),
                         const SliverToBoxAdapter(child: SizedBox(height: 20)),
-                        SliverToBoxAdapter(child: _promoCard()),
+                        SliverToBoxAdapter(
+                          child: AnimatedEntrance(
+                            index: 1,
+                            child: PromoCarousel(
+                              onExploreTap: widget.onOpenCategories,
+                              onCreateTap: widget.onCreateListing,
+                            ),
+                          ),
+                        ),
                         const SliverToBoxAdapter(child: SizedBox(height: 24)),
                         SliverToBoxAdapter(
                           child: _sectionHeader(
@@ -98,7 +114,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         const SliverToBoxAdapter(child: SizedBox(height: 10)),
-                        SliverToBoxAdapter(child: _categoryCards(listings)),
+                        SliverToBoxAdapter(
+                          child: AnimatedEntrance(
+                            index: 2,
+                            child: _categoryCards(listings),
+                          ),
+                        ),
                         const SliverToBoxAdapter(child: SizedBox(height: 24)),
                         SliverToBoxAdapter(
                           child: _sectionHeader(
@@ -127,9 +148,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               index,
                             ) {
                               final item = visibleListings[index];
-                              return _HomeListingCard(
-                                item: item,
-                                onTap: () => widget.onOpenDetail(item),
+                              return AnimatedEntrance(
+                                index: index + 3,
+                                child: PressableScale(
+                                  child: _HomeListingCard(
+                                    item: item,
+                                    onTap: () => widget.onOpenDetail(item),
+                                  ),
+                                ),
                               );
                             }, childCount: visibleListings.length),
                             gridDelegate:
@@ -359,83 +385,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _promoCard() {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF3B9AE8), Color(0xFFA8D5FA), Color(0xFFCFE5F7)],
-        ),
-        border: Border.all(color: const Color(0xFF07142B), width: 1.5),
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x1F07142B),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Dari warga, untuk warga.',
-                  style: TextStyle(
-                    color: Color(0xFF07142B),
-                    fontSize: 19,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                const Text(
-                  'Dukung usaha lokal di lingkunganmu.',
-                  style: TextStyle(
-                    color: Color(0xFF07142B),
-                    fontSize: 12,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 13),
-                FilledButton(
-                  onPressed: widget.onOpenCategories,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF07142B),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 9,
-                    ),
-                  ),
-                  child: const Text('Jelajahi lapak'),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Container(
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(
-              color: const Color(0xFF1E3A6E),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Icon(
-              Icons.volunteer_activism_rounded,
-              color: Color(0xFF3B9AE8),
-              size: 27,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _sectionHeader({required String title, required Widget action}) {
     return Row(
       children: [
@@ -496,19 +445,21 @@ class _HomeScreenState extends State<HomeScreen> {
       physics: const NeverScrollableScrollPhysics(),
       children: [
         for (final category in categories)
-          _CategoryCard(
-            category: category,
-            selected:
-                category.category != null &&
-                _selectedCategory == category.category,
-            onTap: () {
-              final value = category.category;
-              if (value == null) {
-                widget.onCreateListing();
-              } else {
-                setState(() => _selectedCategory = value);
-              }
-            },
+          PressableScale(
+            child: _CategoryCard(
+              category: category,
+              selected:
+                  category.category != null &&
+                  _selectedCategory == category.category,
+              onTap: () {
+                final value = category.category;
+                if (value == null) {
+                  widget.onCreateListing();
+                } else {
+                  setState(() => _selectedCategory = value);
+                }
+              },
+            ),
           ),
       ],
     );
@@ -559,7 +510,7 @@ class _CategoryCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             border: Border.all(color: borderColor, width: selected ? 2 : 1),
             borderRadius: BorderRadius.circular(14),
@@ -567,8 +518,8 @@ class _CategoryCard extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
                   color: category.color,
                   borderRadius: BorderRadius.circular(10),
@@ -583,7 +534,7 @@ class _CategoryCard extends StatelessWidget {
                   children: [
                     Text(
                       category.title,
-                      maxLines: 2,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.spaceGrotesk(
                         color: const Color(0xFF07142B),
